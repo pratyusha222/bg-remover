@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphic Studio | Templates</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;display:flex;height:100vh;background:linear-gradient(135deg,#e0f2fe 0%,#fdf2f8 100%);background-attachment:fixed}
+.sidebar{width:320px;background:#f5f5f5;padding:16px;overflow:auto;border-right: 1px solid #ddd;}
+.canvas{flex:1;background:#ddd;display:flex;justify-content:center;align-items:center}
+#editor{width:500px;height:500px;background:#fff;position:relative;padding:20px;box-shadow:0 10px 25px rgba(0,0,0,.15); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;}
+.card{background:#fff;border-radius:14px;padding:10px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.thumb{height:120px;border-radius:10px;background:linear-gradient(45deg,#8b5cf6,#ec4899)}
+button{margin-top:10px;padding:8px 14px;border:none;border-radius:10px;background:#7c3aed;color:#fff;cursor:pointer; width: 100%; font-weight: bold;}
+.editable{cursor:text; outline: none;}
+.back-home { margin-bottom: 20px; background: #333; }
+</style>
+</head>
+<body>
+<div class="sidebar">
+<button class="back-home" onclick="window.location.href='graphic-template.html'">← Home</button>
+<h2>Design</h2>
+<div class="card">
+<p style="margin: 5px 0; font-weight: bold;">Instagram Post</p>
+<div class="thumb"></div>
+<button onclick="applyTemplate(1)">Apply</button>
+</div>
+<div class="card">
+<p style="margin: 5px 0; font-weight: bold;">Business Promo</p>
+<div class="thumb" style="background:linear-gradient(45deg,#06b6d4,#22c55e)"></div>
+<button onclick="applyTemplate(2)">Apply</button>
+</div>
+<div class="card">
+<p style="margin: 5px 0; font-weight: bold;">YouTube Thumbnail</p>
+<div class="thumb" style="background-image: url('yt_post.jpg'); background-size: cover; background-position: center;"></div>
+<button onclick="applyTemplate(3)">Apply</button>
+</div>
+</div>
+<div class="canvas">
+<div id="editor">Choose a template</div>
+</div>
+<script>
+const templates={
+1:`<h1 class='editable' contenteditable='true' style='font-size: 32px; color: #333; z-index: 10;'>Instagram Title</h1><p class='editable' contenteditable='true' style='color: #666; z-index: 10;'>Edit subtitle here</p><div style='position:absolute;bottom:20px;right:20px;width:120px;height:120px;border-radius:12px;background:#8b5cf6; z-index: 1;'></div>`,
+2:`<h1 class='editable' contenteditable='true' style='font-size: 32px; color: #333;'>Business Promo</h1><p class='editable' contenteditable='true'>Customize text, color and shapes</p><div style='margin-top:20px;width:100%;height:220px;border-radius:16px;background:linear-gradient(45deg,#06b6d4,#22c55e)'></div>`,
+3:`<div style='width: 100%; aspect-ratio: 16/9; background: #ff0000; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; padding: 20px; box-sizing: border-box;'>
+    <h1 class='editable' contenteditable='true' style='font-size: 40px; margin: 0; text-transform: uppercase;'>YouTube Thumbnail</h1>
+    <p class='editable' contenteditable='true' style='font-size: 18px; opacity: 0.8;'>Click to edit text</p>
+   </div>`
+};
+function applyTemplate(id){
+const editor=document.getElementById('editor');
+if(id === 3) {
+    editor.innerHTML = `<iframe src="yt-templates.html" style="width:100%; height:100%; border:none; border-radius:8px;"></iframe>`;
+    editor.style.width = "95%";
+    editor.style.height = "95%";
+    editor.style.aspectRatio = "auto";
+    editor.style.padding = "0";
+} else {
+    editor.innerHTML=templates[id] || 'Template not found';
+    editor.style.width = "500px";
+    editor.style.height = "500px";
+    editor.style.aspectRatio = "1/1";
+    editor.style.padding = "20px";
+}
+}
+</script>
+</body>
+</html>

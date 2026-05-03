@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Generator | Graphic Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'League Spartan', sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      overflow: hidden;
+    }
+
+
+    /* 🟣 Premium Sidebar */
+    .sidebar {
+      width: 380px;
+      background: white;
+      padding: 24px;
+      overflow-y: auto;
+      border-right: 1px solid #e5e7eb;
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.02);
+      z-index: 10;
+    }
+
+    .sidebar h2 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 24px;
+      color: #0e1318;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 🎨 Design Cards */
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 20px;
+      border: 1px solid #f1f5f9;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+      border-color: #8b3dff;
+    }
+
+    .thumb {
+      height: 160px;
+      border-radius: 14px;
+      background: linear-gradient(45deg, #8b5cf6, #ec4899);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.1);
+      opacity: 0;
+      transition: 0.3s;
+    }
+    .card:hover .thumb::after { opacity: 1; }
+
+    .card-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #1f2937;
+        margin-bottom: 4px;
+    }
+
+    .card-meta {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+
+    /* 🖼️ Dynamic Aspect Ratios */
+    .thumb-container {
+        width: 100%;
+        overflow: hidden;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        background: #f1f5f9;
+        position: relative;
+    }
+    .aspect-landscape { aspect-ratio: 16 / 9; }
+    .aspect-portrait { aspect-ratio: 3 / 4; }
+    .aspect-square { aspect-ratio: 1 / 1; }
+
+    .thumb-container img, .thumb-container video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .apply-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #8b3dff;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(139, 61, 255, 0.2);
+    }
+
+    .apply-btn:hover {
+      background: #7c3aed;
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(139, 61, 255, 0.3);
+    }
+
+    /* 🖥️ Creative Canvas */
+    .canvas {
+      flex: 1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 40px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    #editor {
+      width: 600px;
+      height: 600px;
+      background: #fff;
+      position: relative;
+      padding: 40px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.12);
+      border-radius: 4px;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+
+    .editable {
+      cursor: text;
+      outline: none;
+      transition: background 0.2s;
+      border-radius: 4px;
+      padding: 4px 8px;
+    }
+
+    .editable:hover {
+      background: rgba(139, 61, 255, 0.05);
+      box-shadow: 0 0 0 1px rgba(139, 61, 255, 0.2);
+    }
+
+    .editable:focus {
+        background: rgba(139, 61, 255, 0.1);
+        box-shadow: 0 0 0 2px #8b3dff;
+    }
+
+    .placeholder-text {
+        color: #94a3b8;
+        font-size: 1.5rem;
+        font-weight: 600;
+        text-align: center;
+        margin: auto;
+    }
+
+    .back-btn {
+        position: absolute;
+        top: 24px;
+        left: 24px;
+        background: white;
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-weight: 700;
+        color: #1f2937;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        text-decoration: none;
+        transition: 0.3s;
+    }
+    .back-btn:hover {
+        background: #f9fafb;
+        transform: translateX(-5px);
+    }
+
+    /* 🧭 Navigation Bar */
+    .navbar {
+        height: 70px;
+        background: #063970;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 1000;
+        position: sticky;
+        top: 0;
+        box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-left, .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .logo-link {
+        display: flex;
+        align-items: center;
+        font-weight: 800;
+        color: white;
+        text-decoration: none;
+        font-size: 1.5rem;
+        letter-spacing: -0.5px;
+        margin-right: 20px;
+    }
+
+    .logo-img {
+        height: 50px;
+        width: 50px;
+        margin-right: 12px;
+        border-radius: 12px;
+        object-fit: contain;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .nav-link {
+        text-decoration: none;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.3s;
+    }
+
+    .nav-link:hover {
+        color: #ffdd99;
+        transform: translateX(-3px);
+    }
+
+    .try-btn {
+        background: #8b3dff;
+        color: white;
+        padding: 12px 28px;
+        border-radius: 50px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(139, 61, 255, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .try-btn:hover {
+        background: #7c3aed;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(139, 61, 255, 0.4);
+    }
+
+    .main-container {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    /* 🏷️ Filter Chips */
+    .filter-scroll {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 12px;
+        margin-bottom: 24px;
+        scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+        padding: 8px 18px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #64748b;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .chip:hover {
+        background: #e2e8f0;
+        color: #0e1318;
+    }
+
+    .chip.active {
+        background: #8b3dff;
+        border-color: #8b3dff;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(139, 61, 255, 0.3);
+    }
+  </style>
+</head>
+
+  <!-- Google Translate Hidden Element -->
+  <div id="google_translate_element" style="display:none;"></div>
+  <style>
+    /* Completely hide Google Translate UI */
+    .goog-te-banner-frame.skiptranslate,
+    iframe.goog-te-banner-frame,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    div#goog-gt-,
+    .skiptranslate {
+        display: none !important;
+    }
+    body {
+        top: 0px !important;
+        position: static !important;
+    }
+    .goog-text-highlight {
+        background-color: transparent !important;
+        box-shadow: none !important;
+    }
+  </style>
+
+  <nav class="navbar">
+    <div class="nav-left">
+        <a href="graphic-template.html" class="logo-link">
+            <img src="graphics.png" alt="GraphicStudio Logo" class="logo-img">
+            GraphicStudio
+        </a>
+        <a href="graphic-template.html" class="nav-link">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+    </div>
+    <div class="nav-right" style="display: flex; align-items: center; gap: 24px;">
+        <!-- Language Dropdown -->
+        <div style="position: relative; display: inline-block;">
+            <a class="nav-link text-white font-bold no-underline flex items-center gap-1 cursor-pointer" id="langDropdownBtn" onclick="toggleLangMenu()">
+              <i class="fas fa-globe"></i> <span id="currentLang">EN</span> <i class="fas fa-chevron-down text-[10px]"></i>
+            </a>
+            <ul id="langMenu" class="hidden absolute right-0 mt-2 bg-[#13558f] shadow-lg rounded-xl overflow-hidden z-50 flex flex-col min-w-[120px] p-2">
+              <li><a class="text-white font-bold py-2 px-3 flex flex-col items-center gap-1 hover:bg-[#063970] rounded cursor-pointer transition" onclick="changeLanguage('EN', 'en')"><img src="https://flagcdn.com/w40/us.png" class="w-7 rounded-sm"> English</a></li>
+              <li><a class="text-white font-bold py-2 px-3 flex flex-col items-center gap-1 hover:bg-[#063970] rounded cursor-pointer transition" onclick="changeLanguage('ES', 'es')"><img src="https://flagcdn.com/w40/es.png" class="w-7 rounded-sm"> Español</a></li>
+              <li><a class="text-white font-bold py-2 px-3 flex flex-col items-center gap-1 hover:bg-[#063970] rounded cursor-pointer transition" onclick="changeLanguage('FR', 'fr')"><img src="https://flagcdn.com/w40/fr.png" class="w-7 rounded-sm"> Français</a></li>
+              <li><a class="text-white font-bold py-2 px-3 flex flex-col items-center gap-1 hover:bg-[#063970] rounded cursor-pointer transition" onclick="changeLanguage('DE', 'de')"><img src="https://flagcdn.com/w40/de.png" class="w-7 rounded-sm"> Deutsch</a></li>
+              <li><a class="text-white font-bold py-2 px-3 flex flex-col items-center gap-1 hover:bg-[#063970] rounded cursor-pointer transition" onclick="changeLanguage('HI', 'hi')"><img src="https://flagcdn.com/w40/in.png" class="w-7 rounded-sm"> हिन्दी</a></li>
+            </ul>
+        </div>
+
+        <script>
+            function toggleLangMenu() {
+                const menu = document.getElementById('langMenu');
+                menu.classList.toggle('hidden');
+            }
+
+            function changeLanguage(displayCode, langCode) {
+                document.getElementById('currentLang').innerText = displayCode;
+                document.getElementById('langMenu').classList.add('hidden');
+                
+                var selectField = document.querySelector("select.goog-te-combo");
+                if (selectField) {
+                    selectField.value = langCode;
+                    selectField.dispatchEvent(new Event('change'));
+                }
+            }
+            
+            function googleTranslateElementInit() {
+                new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'en,es,fr,de,hi', autoDisplay: false}, 'google_translate_element');
+            }
+
+            // Close menu when clicking outside
+            document.addEventListener('click', function(event) {
+                const isClickInside = document.getElementById('langDropdownBtn').contains(event.target) || document.getElementById('langMenu').contains(event.target);
+                if (!isClickInside) {
+                    document.getElementById('langMenu').classList.add('hidden');
+                }
+            });
+        </script>
+        <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+        <a href="generate.html" class="try-btn">
+            <i class="fas fa-pen"></i> AI Template
+        </a>
+    </div>
+  </nav>
+
+  <div class="main-container">
+    <div class="sidebar">
+      <div id="categoryView">
+          <h2><i class="fas fa-magic text-[#8b3dff]"></i> Studio</h2>
+
+        <!-- Category Cards -->
+        <div class="card" onclick="showCollection('instagram')">
+          <div class="thumb">
+            <i class="fab fa-instagram"></i>
+          </div>
+          <div class="card-title">Instagram Posts</div>
+          <div class="card-meta">Browse square templates</div>
+          <button class="apply-btn">View Templates</button>
+        </div>
+
+        <div class="card" onclick="showCollection('business')">
+          <div class="thumb" style="background: linear-gradient(45deg, #06b6d4, #22c55e)">
+            <i class="fas fa-briefcase"></i>
+          </div>
+          <div class="card-title">Business Promos</div>
+          <div class="card-meta">Landscape layouts</div>
+          <button class="apply-btn">View Templates</button>
+        </div>
+
+        <div class="card" onclick="showCollection('youtube')">
+            <div class="thumb" style="background: linear-gradient(45deg, #ff0000, #991b1b)">
+              <i class="fab fa-youtube"></i>
+            </div>
+            <div class="card-title">YouTube Thumbnails</div>
+            <div class="card-meta">1280 x 720 • HD</div>
+            <button class="apply-btn">View Templates</button>
+        </div>
+
+        <div class="card" onclick="showCollection('facebook')">
+            <div class="thumb" style="background: linear-gradient(45deg, #1877f2, #166fe5)">
+              <i class="fab fa-facebook-f"></i>
+            </div>
+            <div class="card-title">Facebook Covers</div>
+            <div class="card-meta">820 x 312 • Banner</div>
+            <button class="apply-btn">View Templates</button>
+        </div>
+
+        <div class="card" onclick="showCollection('invitations')">
+            <div class="thumb" style="background: linear-gradient(45deg, #f59e0b, #ef4444)">
+              <i class="fas fa-envelope-open-text"></i>
+            </div>
+            <div class="card-title">Invitation Cards</div>
+            <div class="card-meta">5 x 7 in • Portrait</div>
+            <button class="apply-btn">View Templates</button>
+        </div>
+    </div>
+
+    <div id="templateView" style="display: none;">
+        <a href="javascript:void(0)" onclick="showCategories()" class="no-underline text-[#8b3dff] flex items-center gap-2 mb-8 font-bold hover:text-[#7c3aed] transition-colors">
+            <i class="fas fa-chevron-left"></i> All Categories
+        </a>
+        <h2 id="currentCategoryTitle" class="text-xl font-black mb-6">Templates</h2>
+        
+        <!-- Options (Filters) moved back to sidebar -->
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Categories</p>
+        <div id="filterChips" class="flex flex-col gap-2 mb-8"></div>
+        
+        <p class="text-gray-500 font-medium">Select a design from the right panel to begin.</p>
+    </div>
+  </div>
+
+  <div class="canvas">
+    <a href="javascript:void(0)" id="backToStudio" class="back-btn" style="display: none;" onclick="resetStudio()">
+        <i class="fas fa-arrow-left"></i> Back to Studio
+    </a>
+    
+    <!-- Gallery View (Right Page Browsing) -->
+    <div id="galleryView" style="display: none; width: 100%; max-width: 1200px; padding-top: 20px;">
+        <div id="templateList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+
+    <!-- Editor Canvas -->
+    <div id="editor">
+      <div class="placeholder-text">
+        <i class="fas fa-layer-group block text-5xl mb-4 opacity-20"></i>
+        Select a category to see designs
+      </div>
+    </div>
+    
+    <div id="canvasFooter" class="mt-8 text-gray-400 font-medium text-sm flex items-center gap-2">
+        <i class="fas fa-info-circle"></i>
+        Click on any text to edit directly on the canvas
+    </div>
+  </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Categories for the initial view
+    const categories = [
+        { id: 'instagram', title: 'Instagram Posts', icon: 'fab fa-instagram', gradient: 'linear-gradient(45deg, #8b5cf6, #ec4899)', meta: 'Browse square templates' },
+        { id: 'business', title: 'Business Promos', icon: 'fas fa-briefcase', gradient: 'linear-gradient(45deg, #06b6d4, #22c55e)', meta: 'Landscape layouts' },
+        { id: 'youtube', title: 'YouTube Thumbnails', icon: 'fab fa-youtube', gradient: 'linear-gradient(45deg, #ff0000, #991b1b)', meta: '1280 x 720 • HD' },
+        { id: 'facebook', title: 'Facebook Covers', icon: 'fab fa-facebook-f', gradient: 'linear-gradient(45deg, #1877f2, #166fe5)', meta: '820 x 312 • Banner' },
+        { id: 'invitations', title: 'Invitation Cards', icon: 'fas fa-envelope-open-text', gradient: 'linear-gradient(45deg, #f59e0b, #ef4444)', meta: '5 x 7 in • Portrait' }
+    ];
+
+    function showCollection(catId) {
+      currentCatId = catId;
+      const categoryView = document.getElementById('categoryView');
+      const templateView = document.getElementById('templateView');
+      const galleryView = document.getElementById('galleryView');
+      const editor = document.getElementById('editor');
+      const title = document.getElementById('currentCategoryTitle');
+      
+      categoryView.style.display = 'none';
+      templateView.style.display = 'block';
+      galleryView.style.display = 'block';
+      editor.style.display = 'none';
+      
+      const cat = categories.find(c => c.id === catId);
+      title.innerText = cat.title;
+      
+      // Get templates from script.js global 'templates' object
+      currentTemplates = templates[catId] || [];
+      
+      // Setup Sub-category chips
+      renderChips(currentTemplates);
+      
+      // Render all templates by default
+      renderTemplates(currentTemplates);
+    }
+
+    function renderChips(items) {
+        const chipContainer = document.getElementById('filterChips');
+        const subCats = ['All', ...new Set(items.map(item => item.category).filter(c => c))];
+        
+        chipContainer.innerHTML = '';
+        subCats.forEach(sub => {
+            const btn = document.createElement('button');
+            // Modified chip style for sidebar vertical list
+            btn.className = `w-full text-left px-4 py-3 rounded-xl font-bold transition-all ${sub === 'All' ? 'bg-[#8b3dff] text-white shadow-lg' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`;
+            btn.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${sub.charAt(0).toUpperCase() + sub.slice(1)}</span>
+                    <i class="fas fa-chevron-right text-xs opacity-30"></i>
+                </div>
+            `;
+            btn.onclick = (e) => {
+                // Update active state
+                document.querySelectorAll('#filterChips button').forEach(c => {
+                    c.className = 'w-full text-left px-4 py-3 rounded-xl font-bold transition-all bg-gray-50 text-gray-600 hover:bg-gray-100';
+                });
+                btn.className = 'w-full text-left px-4 py-3 rounded-xl font-bold transition-all bg-[#8b3dff] text-white shadow-lg';
+                filterBySub(sub);
+            };
+            chipContainer.appendChild(btn);
+        });
+    }
+
+    function filterBySub(subCat) {
+        if (subCat === 'All') {
+            renderTemplates(currentTemplates);
+        } else {
+            const filtered = currentTemplates.filter(t => t.category === subCat);
+            renderTemplates(filtered);
+        }
+    }
+
+    function renderTemplates(items) {
+        const templateList = document.getElementById('templateList');
+        templateList.innerHTML = '';
+        
+        if (items.length === 0) {
+            templateList.innerHTML = '<div class="text-gray-400 p-4">No templates found.</div>';
+            return;
+        }
+
+        items.forEach((item, index) => {
+            const globalIndex = templates[currentCatId].indexOf(item);
+            const isPortrait = currentCatId === 'invitations' || currentCatId === 'resumes';
+            const aspectClass = isPortrait ? 'aspect-portrait' : (currentCatId === 'youtube' ? 'aspect-landscape' : 'aspect-square');
+            
+            let mediaHtml = '';
+            if (item.img.endsWith('.mp4')) {
+                mediaHtml = `<video src="${item.img}" muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>`;
+            } else {
+                mediaHtml = `<img src="${item.img}" onerror="this.src='diwali_rangoli.jpg'">`;
+            }
+
+            templateList.innerHTML += `
+              <div class="card fade-in" onclick="applyRealTemplate('${currentCatId}', ${globalIndex})">
+                <div class="thumb-container ${aspectClass}">
+                    ${mediaHtml}
+                </div>
+                <div class="card-title">${item.title}</div>
+                <div class="card-meta">${item.category || 'Premium'}</div>
+                <button class="apply-btn">Select Design</button>
+              </div>
+            `;
+        });
+    }
+
+    function showCategories() {
+      document.getElementById('categoryView').style.display = 'block';
+      document.getElementById('templateView').style.display = 'none';
+      document.getElementById('galleryView').style.display = 'none';
+      document.getElementById('editor').style.display = 'flex';
+      document.getElementById('editor').innerHTML = `
+            <div class="placeholder-text">
+                <i class="fas fa-layer-group block text-5xl mb-4 opacity-20"></i>
+                Select a category to see designs
+            </div>
+      `;
+    }
+
+    function applyRealTemplate(catId, index) {
+      const editor = document.getElementById('editor');
+      const sidebar = document.querySelector('.sidebar');
+      const backBtn = document.getElementById('backToStudio');
+      const galleryView = document.getElementById('galleryView');
+      
+      const item = templates[catId][index];
+      if(!item) return;
+
+      // Hide sidebar and gallery for customization
+      sidebar.style.display = 'none';
+      galleryView.style.display = 'none';
+      backBtn.style.display = 'block';
+      editor.style.display = 'flex';
+      
+      editor.style.opacity = '0';
+      editor.style.transform = 'scale(0.95)';
+      
+      setTimeout(() => {
+        // Set background
+        editor.style.background = `url('${item.img}') center/cover no-repeat`;
+        
+        // Clear previous content
+        editor.innerHTML = '';
+
+        // Add layers if they exist
+        if (item.layers) {
+            item.layers.forEach(layer => {
+                const div = document.createElement('div');
+                div.className = 'editable';
+                div.contentEditable = 'true';
+                div.innerText = layer.text;
+                
+                if (typeof layer.style === 'string') {
+                    div.style.cssText = layer.style;
+                } else if (typeof layer.style === 'object') {
+                    Object.assign(div.style, layer.style);
+                }
+                
+                if (layer.class) div.classList.add(...layer.class.split(' '));
+                div.style.position = 'absolute';
+                editor.appendChild(div);
+            });
+        } else {
+            editor.innerHTML = `
+                <div class="relative z-10">
+                    <h1 class='editable text-4xl font-black mb-4 bg-white/80 px-4 py-2 inline-block' contenteditable='true'>${item.title}</h1>
+                </div>
+            `;
+        }
+
+        // Adjust dimensions based on type
+        if (catId === 'youtube') {
+            editor.style.width = '800px';
+            editor.style.height = '450px'; 
+        } else if (catId === 'invitations') {
+            editor.style.width = '400px';
+            editor.style.height = '600px'; 
+        } else {
+            editor.style.width = '600px';
+            editor.style.height = '600px';
+        }
+
+        editor.style.opacity = '1';
+        editor.style.transform = 'scale(1)';
+        editor.style.borderRadius = '8px';
+      }, 300);
+    }
+
+    function resetStudio() {
+        const sidebar = document.querySelector('.sidebar');
+        const backBtn = document.getElementById('backToStudio');
+        const editor = document.getElementById('editor');
+        const galleryView = document.getElementById('galleryView');
+        
+        sidebar.style.display = 'block';
+        backBtn.style.display = 'none';
+        galleryView.style.display = 'none';
+        showCategories();
+        
+        editor.style.display = 'flex';
+        editor.innerHTML = `
+            <div class="placeholder-text">
+                <i class="fas fa-layer-group block text-5xl mb-4 opacity-20"></i>
+                Select a category to see designs
+            </div>
+        `;
+        editor.style.width = '600px';
+        editor.style.height = '600px';
+        editor.style.background = "#fff";
+        editor.style.backgroundImage = 'none';
+    }
+  </script>
+</body>
+</html>

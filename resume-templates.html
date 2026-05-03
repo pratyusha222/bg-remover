@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Templates | Graphic Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="editor-styles.css">
+  <style>
+    body {
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #0e1318;
+    }
+
+    .nav-glass {
+      background: rgba(6, 57, 112, 0.75) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .gs-logo-badge {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #d946ef, #fbbf24);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      margin-right: 12px;
+      box-shadow: 0 0 15px rgba(217, 70, 239, 0.5);
+    }
+
+    .link-btn {
+      padding: 12px 28px;
+      background: linear-gradient(135deg, #d946ef, #a21caf);
+      color: white;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 700;
+      box-shadow: 0 10px 20px rgba(217, 70, 239, 0.2);
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: none;
+    }
+
+    .link-btn:hover {
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 0 15px 30px rgba(217, 70, 239, 0.4);
+      color: white;
+    }
+
+    .breadcrumb-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #d946ef;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .category-dropdown {
+      padding: 12px 24px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      min-width: 280px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 20px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .category-dropdown:hover,
+    .category-dropdown:focus {
+      border-color: #d946ef;
+      box-shadow: 0 8px 24px rgba(217, 70, 239, 0.1);
+      outline: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.6s ease forwards;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav-glass sticky-top py-3 px-4">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+      <a href="graphic-template.html" class="flex items-center no-underline text-white font-bold text-xl">
+        <div class="gs-logo-badge">GS</div>
+        GraphicStudio
+      </a>
+      <a href="graphic-template.html" target="_top" class="text-white/80 hover:text-white no-underline font-bold transition-all">←
+        Back to Dashboard</a>
+    </div>
+  </nav>
+
+  <main class="max-w-[1440px] mx-auto px-8 py-16">
+
+    <!-- Header Section -->
+    <div class="mb-12">
+      <div class="breadcrumb-text">Home > Templates > Resumes</div>
+      <h1 class="text-6xl font-black mb-6 tracking-tight">Resume <span class="text-[#d946ef]">Templates</span></h1>
+
+      <div class="flex items-center gap-4 mb-8">
+        <h2 class="text-3xl font-bold">✨ All Templates</h2>
+        <div class="h-[2px] flex-1 bg-gray-100 italic"></div>
+      </div>
+
+      <!-- Category Dropdown -->
+      <div class="relative inline-block mb-10">
+        <select class="category-dropdown" onchange="filterCategory(this.value)">
+          <option value="all">All Categories</option>
+          <option value="professional">💼 Professional</option>
+          <option value="modern">🚀 Modern</option>
+          <option value="creative">🎨 Creative</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Template Grid -->
+    <div id="templateGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+      <!-- Dynamically filled by script.js -->
+    </div>
+
+    <!-- Call to Action -->
+    <div class="mt-20 p-16 rounded-[3rem] bg-[#0e1318] text-white flex flex-col items-center text-center">
+      <h2 class="text-5xl font-black mb-6">Securing a new job?</h2>
+      <p class="text-xl text-gray-400 max-w-xl mb-10 font-medium">Use our AI to draft the perfect resume in
+        seconds.</p>
+      <a href="graphic-template.html" class="link-btn">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z">
+          </path>
+        </svg>
+        Try AI Gen
+      </a>
+    </div>
+
+  </main>
+
+  <footer class="py-12 border-t border-gray-100 mt-20 text-center">
+    <p class="text-gray-400 font-bold">© 2026 Graphic Studio. Land that dream job. 🚀</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    window.onload = () => {
+      loadCollection('resumes');
+    };
+
+    function filterCategory(category) {
+      const heading = document.querySelector('h2.text-3xl.font-bold');
+      const catName = category.charAt(0).toUpperCase() + category.slice(1);
+
+      const emojis = {
+        all: '✨',
+        professional: '💼',
+        modern: '🚀',
+        creative: '🎨'
+      };
+      heading.innerHTML = `${emojis[category] || '✨'} ${category === 'all' ? 'All' : catName} Templates`;
+
+      loadCollection('resumes', category);
+    }
+  </script>
+</body>
+
+</html>

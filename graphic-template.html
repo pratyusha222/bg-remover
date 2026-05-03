@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graphic Studio | Create Stunning Visuals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/wavesurfer.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    @keyframes slowFloat {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-50px) rotate(5deg);
+      }
+    }
+
+    .slow-float {
+      animation: slowFloat 4s ease-in-out infinite;
+    }
+
+    body {
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0px) rotate(12deg);
+      }
+
+      50% {
+        transform: translateY(-20px) rotate(10deg);
+      }
+
+      100% {
+        transform: translateY(0px) rotate(12deg);
+      }
+    }
+
+    @keyframes slow-motion-zoom {
+      0% {
+        transform: translateX(-50%) scale(1);
+      }
+
+      50% {
+        transform: translateX(-50%) scale(1.08);
+      }
+
+      100% {
+        transform: translateX(-50%) scale(1);
+      }
+    }
+
+    .slow-motion {
+      animation: slow-motion-zoom 15s ease-in-out infinite;
+    }
+
+    @keyframes move-auth-bg {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .animate-auth-bg {
+      animation: move-auth-bg 20s linear infinite;
+      background-size: 200% auto !important;
+    }
+
+    .animate-float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .animate-float-delayed {
+      animation: float 6s ease-in-out infinite;
+      animation-delay: 2s;
+    }
+
+    /* Hide scrollbar for category selector */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .active-category {
+      border-color: #4f46e5 !important;
+      color: #4f46e5 !important;
+      background-color: white !important;
+    }
+
+    .filter-chip {
+      padding: 10px 24px;
+      background: white;
+      border: 2px solid #e5e7eb;
+      border-radius: 100px;
+      font-weight: 700;
+      color: #64748b;
+      transition: all 0.3s;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-chip:hover {
+      border-color: #8b3dff;
+      color: #8b3dff;
+      transform: translateY(-2px);
+    }
+    .filter-chip.active {
+      background: #8b3dff;
+      color: white;
+      border-color: #8b3dff;
+      box-shadow: 0 10px 20px rgba(139, 61, 255, 0.3);
+    }
+
+    /* -------- New Blurred Hero Concepts -------- */
+    .hero-section {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      border-radius: 40px;
+      padding: 80px 20px;
+    }
+
+    .blur-bg {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(80px);
+      opacity: 0.35;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg1 {
+      background-image: url('my_resume.jpg');
+      top: -150px;
+      left: -150px;
+    }
+
+    .bg2 {
+      background-image: url('art_process.jpg');
+      bottom: -150px;
+      right: -150px;
+    }
+
+    /* ICON WRAPPER & RETRO BOX */
+    .icon-wrapper {
+      position: relative;
+      z-index: 2;
+      padding: 40px;
+    }
+
+    .retro-side {
+      position: absolute;
+      inset: 0;
+      background-image: url('art_process.jpg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.2;
+      filter: blur(25px);
+      z-index: 1;
+      border-radius: 30px;
+    }
+
+    .custom-icon-box {
+      width: 75px;
+      height: 75px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(5px);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: #0e1318;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+      position: relative;
+      z-index: 3;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .custom-icon-box:hover {
+      transform: translateY(-10px) scale(1.1) rotate(5deg);
+      background: white;
+      color: #6366f1;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+    }
+
+    .social-cta {
+      background: white;
+      color: #6366f1;
+      font-weight: 800;
+      border-radius: 100px;
+      padding: 15px 40px;
+      font-size: 1.1rem;
+      transition: 0.3s;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      border: none;
+    }
+
+    .social-cta:hover {
+      transform: scale(1.05) translateY(-3px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Template Scroll Carousel (re-integrated) */
+    .scroll-wrapper {
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 20px 0;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      position: relative;
+      z-index: 5;
+    }
+
+    .scroll-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .template-item {
+      width: 200px;
+      height: 160px;
+      border-radius: 18px;
+      margin-right: 18px;
+      object-fit: cover;
+      display: inline-block;
+      transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      vertical-align: bottom;
+    }
+
+    .template-item.portrait {
+      width: 120px;
+      height: 185px;
+      border-radius: 16px;
+    }
+
+    .template-item:hover {
+      transform: scale(1.07) translateY(-6px);
+      border-color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ---- Custom Navbar (User Full Working Version) ---- */
+    nav {
+      background: linear-gradient(135deg, #89cff0, #ffb6c1);
+      box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 🟣 Glassmorphism Navbar */
+    nav {
+      background: linear-gradient(135deg, rgba(137, 207, 240, 0.85), rgba(255, 182, 193, 0.85)) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+      transition: all 0.3s ease;
+    }
+
+    /* 🎨 Neon Glow & Magnetic Hover Items */
+    .nav-link {
+      color: white !important;
+      font-weight: 600 !important;
+      padding: 0.5rem 1rem !important;
+      position: relative;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), text-shadow 0.3s ease;
+      display: inline-block;
+    }
+
+    .nav-link:hover {
+      transform: scale(1.1);
+      /* Magnetic effect */
+      color: #ffdd99 !important;
+      text-shadow: 0 0 10px rgba(255, 221, 153, 0.8), 0 0 20px rgba(255, 221, 153, 0.4);
+      /* Neon glow */
+    }
+
+    /* 🔴 Active Tab Indicator (Dot/Line) */
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 3px;
+      background: #ffdd99;
+      border-radius: 4px;
+      transition: 0.3s ease;
+      transform: translateX(-50%);
+      box-shadow: 0 0 8px #ffdd99;
+      /* Neon dot glow */
+    }
+
+    .nav-link:hover::after {
+      width: 60%;
+    }
+
+    /* Dropdown UI Refinement */
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      background: rgba(11, 79, 138, 0.95) !important;
+      backdrop-filter: blur(10px);
+      border-radius: 16px !important;
+      padding: 12px !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow: 0 20px 50px rgba(139, 61, 255, 0.3) !important;
+      /* Neon purple shadow */
+      opacity: 0;
+      transform: translateY(15px);
+      transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+      display: none;
+    }
+
+    /* Desktop View Behaviors */
+    @media (min-width: 992px) {
+      .dropdown:hover>.dropdown-menu {
+        display: block !important;
+        opacity: 1 !important;
+        transform: translateY(0);
+      }
+    }
+
+    .dropdown-menu.show {
+      display: block !important;
+      opacity: 1 !important;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      color: white !important;
+      padding: 10px 18px !important;
+      border-radius: 10px !important;
+      transition: all 0.3s ease;
+    }
+
+    .dropdown-item:hover {
+      background: #ffdd99 !important;
+      color: #000 !important;
+      transform: translateX(8px);
+      /* Magnetic item */
+      box-shadow: 0 0 15px rgba(255, 221, 153, 0.5);
+    }
+
+    .dropdown-submenu {
+      position: relative;
+    }
+
+    .dropdown-submenu>.dropdown-menu {
+      top: 0;
+      left: 100%;
+      margin-left: 8px;
+    }
+
+    .dropdown-submenu:hover>.dropdown-menu {
+      display: block !important;
+      opacity: 1 !important;
+    }
+
+    /* GS logo badge */
+    .gs-logo-badge {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      margin-right: 12px;
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+    }
+
+    /* --- Magic Prompt Bar Redesign --- */
+    .magic-bar-container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 28px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+      transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      width: 100%;
+      max-width: 800px;
+    }
+
+    .magic-bar-container:focus-within {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.02) translateY(-5px);
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.3);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .magic-input {
+      background: transparent !important;
+      border: none !important;
+      color: white !important;
+      font-size: 1.2rem !important;
+      font-weight: 500 !important;
+      padding: 12px 20px !important;
+      width: 100%;
+    }
+
+    .magic-input::placeholder {
+      color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .style-chip {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: 0.3s;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .style-chip:hover {
+      background: white;
+      color: #8b3dff;
+      transform: translateY(-2px);
+    }
+
+    .create-glow-btn {
+      background: linear-gradient(135deg, #8b3dff, #ff4d4d);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(139, 61, 255, 0.4);
+      transition: all 0.4s;
+    }
+
+    .create-glow-btn:hover {
+      transform: scale(1.05) rotate(1deg);
+      box-shadow: 0 20px 50px rgba(139, 61, 255, 0.6);
+      filter: brightness(1.1);
+    }
+
+    .edit-icon-btn {
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      transition: 0.3s;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .edit-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: rotate(-5deg);
+    }
+
+    .category-dropdown {
+      padding: 12px 24px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      min-width: 280px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 20px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .category-dropdown:hover,
+    .category-dropdown:focus {
+      border-color: #8b3dff;
+      box-shadow: 0 8px 24px rgba(139, 61, 255, 0.1);
+      outline: none;
+    }
+
+
+    /* --- New Hero Box Styling --- */
+    .hero-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 80vh;
+      padding: 80px 60px;
+      background: transparent;
+    }
+
+    .hero-left {
+      width: 55%;
+    }
+
+    .hero-left h1 {
+      font-size: 72px;
+      font-weight: 900;
+      color: #111;
+      line-height: 1.15;
+      margin-bottom: 40px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 25px;
+    }
+
+    .btn-hero-dark {
+      background: #111;
+      color: #fff;
+      padding: 22px 45px;
+      border-radius: 18px;
+      font-size: 22px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-hero-dark:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+      background: #333;
+    }
+
+    .btn-hero-light {
+      background: white;
+      color: #111;
+      padding: 22px 45px;
+      border-radius: 18px;
+      font-size: 22px;
+      font-weight: bold;
+      border: 2px solid rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-hero-light:hover {
+      background: #f8f9fa;
+      transform: translateY(-5px);
+    }
+
+    .hero-right {
+      width: 40%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-image-box {
+      width: 450px;
+      height: 550px;
+      border-radius: 35px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.15);
+      border: 10px solid white;
+    }
+
+    .hero-image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body class="text-[#0e1318]">
+
+  <!-- Cinematic Video Concept Overlay -->
+  <div id="cinematicOverlay" class="cinematic-overlay">
+    <div class="cinematic-container">
+      <div id="cinematicBg" class="cinematic-bg"></div>
+
+      <div class="cinematic-content">
+        <!-- Floating Holographic Components (to be animated via JS) -->
+        <div id="hologramContainer" class="absolute inset-0 pointer-events-none"></div>
+      </div>
+
+      <div id="subtitleBox" class="subtitle-box">
+        <p id="subtitleText" class="subtitle-text"></p>
+      </div>
+
+      <button onclick="closeCinematic()"
+        class="absolute top-8 right-8 text-white/50 hover:text-white transition-colors z-[10000]">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Google Translate Hidden Element -->
+  <div id="google_translate_element" style="display:none;"></div>
+  <style>
+    /* Completely hide Google Translate UI */
+    .goog-te-banner-frame.skiptranslate,
+    iframe.goog-te-banner-frame,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    div#goog-gt-,
+    .skiptranslate {
+      display: none !important;
+    }
+
+    body {
+      top: 0px !important;
+      position: static !important;
+    }
+
+    .goog-text-highlight {
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+  </style>
+
+  <!-- ULTRA-VISIBLE NAVBAR -->
+  <nav class="sticky-top"
+    style="background: linear-gradient(135deg, #89cff0, #ffb6c1); z-index: 9999; padding: 12px 24px; border-bottom: 1px solid rgba(255,255,255,0.3); width: 100%; display: block !important;">
+    <div
+      style="max-width: 1440px; margin: 0 auto; display: flex !important; align-items: center !important; justify-content: space-between !important;">
+
+      <!-- Brand & Menu -->
+      <div style="display: flex !important; align-items: center !important; gap: 30px !important;">
+        <a class="d-flex align-items-center fw-bold text-white no-underline" href="#"
+          style="font-size: 1.7rem; letter-spacing: -0.5px;">
+          <img src="graphics.png" alt="GraphicStudio Logo"
+            style="height: 75px; width: 75px; margin-right: 18px; border-radius: 14px; object-fit: contain; box-shadow: 0 4px 15px rgba(0,0,0,0.25);">
+          GraphicStudio
+        </a>
+
+        <!-- Links -->
+        <div style="display: flex !important; align-items: center !important; gap: 15px !important;">
+
+          <!-- Designs link -->
+          <a class="nav-link text-white fw-bold no-underline" href="designs.html">Designs</a>
+
+          <a class="nav-link text-white fw-bold no-underline" href="#">Plans</a>
+
+          <a class="nav-link text-white fw-bold no-underline" href="#">Business</a>
+
+          <a class="nav-link text-white fw-bold no-underline" href="help.html">Help</a>
+
+          <!-- Language Dropdown -->
+          <div class="dropdown">
+            <a class="nav-link text-white fw-bold no-underline d-flex align-items-center gap-1" href="#" role="button"
+              data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+              <i class="fas fa-globe"></i> <span id="currentLang">EN</span> <i class="fas fa-chevron-down"
+                style="font-size: 0.7rem;"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0"
+              style="min-width: 120px; border-radius: 12px; margin-top: 10px; background: #13558f; padding: 10px 0;">
+              <li><a class="dropdown-item text-white fw-bold py-2 px-3 d-flex flex-column align-items-center gap-1"
+                  href="#" onclick="changeLanguage('EN', 'en')" style="font-size: 1.1rem;"><img
+                    src="https://flagcdn.com/w40/us.png" style="width: 28px; border-radius: 2px;"> English</a></li>
+              <li><a class="dropdown-item text-white fw-bold py-2 px-3 d-flex flex-column align-items-center gap-1"
+                  href="#" onclick="changeLanguage('ES', 'es')" style="font-size: 1.1rem;"><img
+                    src="https://flagcdn.com/w40/es.png" style="width: 28px; border-radius: 2px;"> Español</a></li>
+              <li><a class="dropdown-item text-white fw-bold py-2 px-3 d-flex flex-column align-items-center gap-1"
+                  href="#" onclick="changeLanguage('FR', 'fr')" style="font-size: 1.1rem;"><img
+                    src="https://flagcdn.com/w40/fr.png" style="width: 28px; border-radius: 2px;"> Français</a></li>
+              <li><a class="dropdown-item text-white fw-bold py-2 px-3 d-flex flex-column align-items-center gap-1"
+                  href="#" onclick="changeLanguage('DE', 'de')" style="font-size: 1.1rem;"><img
+                    src="https://flagcdn.com/w40/de.png" style="width: 28px; border-radius: 2px;"> Deutsch</a></li>
+              <li><a class="dropdown-item text-white fw-bold py-2 px-3 d-flex flex-column align-items-center gap-1"
+                  href="#" onclick="changeLanguage('HI', 'hi')" style="font-size: 1.1rem;"><img
+                    src="https://flagcdn.com/w40/in.png" style="width: 28px; border-radius: 2px;"> हिन्दी</a></li>
+            </ul>
+          </div>
+
+          <script>
+            function changeLanguage(displayCode, langCode) {
+              event.preventDefault();
+              document.getElementById('currentLang').innerText = displayCode;
+
+              var selectField = document.querySelector("select.goog-te-combo");
+              if (selectField) {
+                selectField.value = langCode;
+                selectField.dispatchEvent(new Event('change'));
+              }
+            }
+
+            function googleTranslateElementInit() {
+              new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'en,es,fr,de,hi', autoDisplay: false }, 'google_translate_element');
+            }
+          </script>
+          <script type="text/javascript"
+            src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+        </div>
+      </div>
+
+      <!-- Auth Buttons with movement effect -->
+      <div class="animate-auth-bg"
+        style="display: flex !important; align-items: center !important; gap: 20px !important; padding: 10px 20px !important; border-radius: 16px !important; position: relative !important; overflow: hidden !important; background: url('auth_bg.png') !important; border: 1px solid rgba(255,255,255,0.2) !important;">
+        <!-- Backdrop Blur and Overlay for contrast -->
+        <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); z-index: 1;">
+        </div>
+
+        <a href="signup.html" class="text-white fw-bold no-underline hover:text-warning"
+          style="font-size: 0.95rem; position: relative; z-index: 2;">Sign up for free</a>
+        <a href="login.html" style="position: relative; z-index: 2;">
+          <button
+            style="background: #8b3dff; color: white; border: none; padding: 10px 24px; border-radius: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(139,61,255,0.3);">Log
+            in</button>
+        </a>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- AI Hero Section -->
+  <style>
+    /* AI HERO SECTION */
+    @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap');
+
+    .ai-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 80px;
+      min-height: 90vh;
+      /* Exact match: Blue to Pink on the left, fading to Dark on the right */
+      background: linear-gradient(135deg, #38bdf8 0%, #f472b6 45%);
+      gap: 40px;
+    }
+
+    /* LEFT SIDE CARD */
+    .ai-hero-text {
+      width: 50%;
+      /* Pure glassmorphism to let the background shine through */
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-radius: 40px;
+      padding: 80px 60px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    /* Tag */
+    .ai-tag {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 30px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      color: #ff4da6;
+    }
+
+    /* Heading */
+    .ai-hero h1 {
+      font-size: 72px;
+      margin: 0;
+      line-height: 1.1;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    /* Gradient Text */
+    .ai-gradient-text {
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Cursive Text */
+    .ai-cursive {
+      font-family: 'Caveat', cursive;
+      font-size: 56px;
+      color: #ec4899;
+      margin-top: 10px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    /* --- STUDIO SECTION (Migrated from index.html) --- */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 30px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 30px auto 0;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s ease;
+      background: transparent;
+    }
+
+    .studio-grid.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .studio-card {
+      background: white;
+      border-radius: 40px;
+      padding: 50px 40px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .studio-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(0,0,0,0.08); }
+
+    .icon-box {
+      width: 80px;
+      height: 80px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      background: linear-gradient(135deg, #89cff0, #ffb6c1);
+    }
+
+    .studio-card h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 15px;
+      color: #111827;
+    }
+
+    .studio-card p {
+      color: #64748b;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 40px;
+      max-width: 320px;
+    }
+
+    .upload-zone {
+      width: 100%;
+      border: 2px dashed #e2e8f0;
+      border-radius: 24px;
+      padding: 40px 20px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+
+    .upload-zone:hover {
+      border-color: #ffb6c1;
+      background: #fdf5f7;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 30px;
+      border-radius: 16px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      background: linear-gradient(135deg, #89cff0, #ffb6c1);
+      border: none;
+    }
+
+    .format-tags {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .tag {
+      background: #f1f5f9;
+      color: #64748b;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    @keyframes studio-spin { to { transform: rotate(360deg); } }
+
+    /* Subtext */
+    .ai-hero p {
+      font-size: 18px;
+      margin: 20px 0 40px 0;
+      color: #334155;
+      font-weight: 500;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+
+    /* Buttons */
+    .ai-buttons {
+      display: flex;
+      gap: 20px;
+    }
+
+    .ai-btn {
+      padding: 16px 32px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Primary */
+    .ai-btn-primary {
+      background: linear-gradient(135deg, #60a5fa, #f472b6);
+      color: white;
+      border: none;
+      box-shadow: 0 10px 20px rgba(244, 114, 182, 0.4);
+    }
+
+    .ai-btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 25px rgba(244, 114, 182, 0.6);
+    }
+
+    /* Secondary */
+    .ai-btn-secondary {
+      background: transparent;
+      border: 2px solid #94a3b8;
+      color: #0f172a;
+    }
+
+    .ai-btn-secondary:hover {
+      border-color: #6366f1;
+      color: #6366f1;
+    }
+
+    /* RIGHT IMAGE GRID */
+    .ai-hero-img {
+      width: 50%;
+      position: relative;
+    }
+
+    .ai-hero-img img {
+      width: 100%;
+      border-radius: 30px;
+      object-fit: cover;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Floating Play Button */
+    .ai-play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #60a5fa, #f472b6);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 30px;
+      box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.2), 0 10px 30px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .ai-play-btn:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1000px) {
+      .ai-hero {
+        flex-direction: column;
+        padding: 40px 20px;
+      }
+
+      .ai-hero-text,
+      .ai-hero-img {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <section class="ai-hero">
+    <!-- LEFT -->
+    <div class="ai-hero-text">
+      <div class="ai-tag">✨ NEW: CINEMATIC AI STUDIO</div>
+      <h1>
+        Create More. <br>
+        <span class="ai-gradient-text">Work Less.</span>
+      </h1>
+      <span class="ai-cursive">Let AI Do the Magic.</span>
+      <p>
+        Transform your ideas into stunning visuals, faster than ever with the power of AI.
+      </p>
+      <div class="ai-buttons">
+        <a href="image-studio.html" class="ai-btn ai-btn-primary no-underline text-white">Get Started →</a>
+        <button class="ai-btn ai-btn-secondary"><i class="fas fa-play"></i> Watch Demo</button>
+      </div>
+
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="ai-hero-img" onclick="startCinematicExperience()" style="cursor:pointer;">
+      <img src="concept_hero.png" alt="AI Workspace">
+      <div class="ai-play-btn"><i class="fas fa-play" style="margin-left: 5px;"></i></div>
+    </div>
+  </section>
+
+  <main class="max-w-[1440px] mx-auto px-8 py-8">
+
+
+    <!-- STUDIO SECTION (Initially Hidden) -->
+    <section id="studioSection" class="studio-grid py-16 hidden" style="display: none;">
+      <!-- CARD 1: Edit Image -->
+      <div class="studio-card">
+        <div class="icon-box"><i class="fas fa-magic"></i></div>
+        <h2>Edit Image</h2>
+        <p>Apply filters and effects to your photos instantly.</p>
+        <div class="upload-zone" onclick="document.getElementById('studioEditFile').click()">
+          <button class="upload-btn">Upload Image</button>
+          <input type="file" id="studioEditFile" hidden onchange="handleStudioImageUpload(this, 'edit')">
+        </div>
+      </div>
+      <!-- CARD 2: Background Remover -->
+      <div class="studio-card" style="position:relative;">
+        <div class="icon-box"><i class="fas fa-eraser"></i></div>
+        <h2>Remove Background</h2>
+        <p>Isolate subjects with AI-powered removal.</p>
+        <div class="upload-zone" id="bgUploadZone" onclick="document.getElementById('bgFile').click()">
+          <button class="upload-btn">Select Image</button>
+          <input type="file" id="bgFile" hidden onchange="handleStudioBgFileChange(this)">
+        </div>
+        <div class="flex flex-col gap-3 w-full mt-4">
+          <button id="removeBgBtn" onclick="uploadStudioImage()" class="create-glow-btn w-full" style="display:none;">Remove Background</button>
+          <a href="manual-editor.html" id="manualEditLink" class="btn-hero-light w-full text-center no-underline" style="display:none; padding: 10px; border-radius: 12px; font-weight: bold; border: 1px solid #ddd;">Manual Editor</a>
+        </div>
+        <!-- Processing overlay -->
+        <div id="bgProcessingOverlay" style="display:none; position:absolute; inset:0; background:rgba(255,255,255,0.9); border-radius:40px; z-index:10; flex-direction:column; align-items:center; justify-content:center;">
+          <div class="animate-spin rounded-full h-12 w-12 border-4 border-purple-500 border-t-transparent mb-4"></div>
+          <p class="font-bold">Removing Background...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16">
+      <!-- RIGHT CARD: AI Tools (First Full Width Box) -->
+      <div
+        class="relative overflow-hidden rounded-[3rem] p-12 text-[#1c1917] flex flex-col justify-between min-h-[550px] w-full"
+        style="background: linear-gradient(135deg, #89cff0 0%, #ffb6c1 100%);">
+
+        <div class="relative z-10">
+          <h2 class="text-7xl font-black leading-tight mb-10 max-w-2xl">
+            Let AI turn your thoughts into eye-catching visuals
+          </h2>
+
+          <div class="flex flex-wrap gap-4">
+            <a href="image-studio.html"
+              class="border-2 border-[#1c1917]/20 bg-[#1c1917]/10 backdrop-blur-md px-10 py-5 rounded-2xl font-bold text-xl hover:bg-[#1c1917]/20 transition-all no-underline text-[#1c1917]">
+              Edit image
+            </a>
+            <div class="mt-4 w-full">
+              <button onclick="showStudio()"
+                class="inline-flex items-center gap-2 border-2 border-[#1c1917]/20 bg-[#1c1917]/10 backdrop-blur-md px-10 py-5 rounded-2xl font-bold text-xl hover:bg-[#1c1917]/20 transition-all">
+                <i class="fas fa-play text-sm"></i> Watch Concept
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="absolute top-10 -right-20 w-[600px] h-[600px] pointer-events-none">
+          <!-- Cheesecake -->
+          <div
+            class="absolute top-0 right-40 w-64 h-64 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/40 slow-float">
+            <img src="cheesecake.jpg" class="w-full h-full object-cover" alt="Cheesecake">
+          </div>
+          <!-- Burger -->
+          <div
+            class="absolute top-24 right-0 w-60 h-60 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/40 slow-float-delayed">
+            <img src="cheeseburgers.webp" class="w-full h-full object-cover" alt="Cheeseburger">
+          </div>
+          <!-- Edited Pic -->
+          <div
+            class="absolute top-56 right-48 w-56 h-72 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/40 slow-float-alt">
+            <img src="edited_pic.avif" class="w-full h-full object-cover" alt="Edited Pic">
+          </div>
+          <!-- Photo Editing -->
+          <div
+            class="absolute top-80 right-10 w-64 h-64 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/40 slow-float">
+            <img src="photo_editing.avif" class="w-full h-full object-cover" alt="Photo Editing">
+          </div>
+        </div>
+        <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-white opacity-10 rounded-full blur-3xl"></div>
+      </div>
+    </section>
+
+    <section class="max-w-[1440px] mx-auto px-8 py-16">
+      <!-- RIGHT CARD: AI Tools (Second Full Width Box) -->
+      <div
+        class="relative overflow-hidden rounded-[3rem] p-12 text-[#1c1917] flex flex-col justify-between min-h-[550px] w-full"
+        style="background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 10px 40px rgba(0,0,0,0.03);">
+
+        <div class="relative z-10">
+          <h2 class="text-7xl font-black leading-tight mb-10 max-w-2xl">
+            Turn Social Dream into Your Dream post
+          </h2>
+          <style>
+            /* Custom Generate Media Button */
+            .generate-media-btn-custom {
+              display: inline-block;
+              padding: 40px 80px;
+              font-size: 28px;
+              font-weight: bold;
+              color: white;
+              border-radius: 30px;
+              border: 3px solid rgba(255, 255, 255, 0.6);
+              background: linear-gradient(135deg, #FF9A8B, #FF6A88);
+              /* Coral Pink Gradient */
+              box-shadow:
+                0 15px 35px rgba(255, 106, 136, 0.4),
+                /* Pink Shadow slightly in the background */
+                inset 0 2px 5px rgba(255, 255, 255, 0.3);
+              cursor: pointer;
+              transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+              text-decoration: none;
+            }
+
+            .generate-media-btn-custom:hover {
+              transform: translateY(-5px);
+              box-shadow:
+                0 20px 45px rgba(255, 106, 136, 0.6),
+                inset 0 2px 8px rgba(255, 255, 255, 0.4);
+            }
+
+            .generate-media-btn-custom:active {
+              transform: scale(0.98);
+            }
+          </style>
+          <div class="flex flex-wrap gap-4 mt-8">
+            <a href="generate.html" class="generate-media-btn-custom">
+              Generate media
+            </a>
+            <div
+              class="absolute -top-10 right-20 w-[450px] h-[450px] rounded-[3rem] overflow-hidden shadow-[0_30px_60px_rgba(0,0,0,0.3)] border-8 border-white/30 slow-float">
+              <img src="https://techcult.com/wp-content/uploads/2024/02/How-to-post-to-all-social-media-at-once.png"
+                class="w-full h-full object-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="script.js"></script>
+
+    <!-- Home Filtering JS -->
+
+    <script>
+      function filterHomeCategory(category) {
+        const title = document.querySelector('.dynamic-category-title');
+        const subtitle = document.querySelector('.dynamic-category-subtitle');
+
+        // Handle Active State for Chips
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+          chip.classList.remove('active');
+          if (chip.getAttribute('onclick').includes(`'${category}'`)) {
+            chip.classList.add('active');
+          }
+        });
+
+        const catMap = {
+          all: 'Explore',
+          social: 'Social Media',
+          business: 'Business',
+          docs: 'Documents & Jobs',
+          party: 'Party & Invitations'
+        };
+
+        if (title) {
+          title.innerHTML = `${catMap[category] || 'Explore'} <span class="text-[#8b3dff]">Templates</span>`;
+        }
+
+        if (typeof loadCollection === 'function') {
+          loadCollection('all', category);
+        }
+      }
+
+      // --- Studio Logic (Migrated from index.html) ---
+      function showStudio() {
+        const studio = document.getElementById("studioSection");
+        if (studio) {
+          studio.style.display = "grid";
+          setTimeout(() => studio.classList.add("show"), 10);
+          studio.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+
+      function handleStudioImageUpload(input, mode) {
+        if (input.files && input.files[0]) {
+          const file = input.files[0];
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            sessionStorage.setItem('uploadedImage', e.target.result);
+            sessionStorage.setItem('editMode', mode);
+            window.location.href = 'editor.html';
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      function handleStudioBgFileChange(input) {
+        if (input.files && input.files[0]) {
+          document.getElementById('removeBgBtn').style.display = 'inline-block';
+          document.getElementById('manualEditLink').style.display = 'inline-block';
+          document.getElementById('bgUploadZone').querySelector('.upload-btn').textContent = input.files[0].name;
+        }
+      }
+
+      function showLoading() {
+        const overlay = document.getElementById('bgProcessingOverlay');
+        const btn = document.getElementById('removeBgBtn');
+        if (overlay) overlay.style.display = 'flex';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = "Processing...";
+        }
+      }
+
+      function hideLoading() {
+        const overlay = document.getElementById('bgProcessingOverlay');
+        const btn = document.getElementById('removeBgBtn');
+        if (overlay) overlay.style.display = 'none';
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "Remove Background";
+        }
+      }
+
+      async function uploadStudioImage() {
+        const fileInput = document.getElementById('bgFile');
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        showLoading();
+
+        const formData = new FormData();
+        formData.append("image", file);
+
+        try {
+          const response = await fetch("http://127.0.0.1:5000/remove-bg", {
+            method: "POST",
+            body: formData
+          });
+
+          if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(errText || 'Background removal failed');
+          }
+
+          const blob = await response.blob();
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            sessionStorage.setItem('uploadedImage', reader.result);
+            sessionStorage.setItem('editMode', 'bg');
+            window.location.href = 'bg-remover-editor.html';
+          };
+          reader.readAsDataURL(blob);
+
+        } catch (error) {
+          console.error("Error:", error);
+          alert("⚠️ Error: " + error.message);
+        } finally {
+          hideLoading();
+        }
+      }
+
+      document.querySelectorAll(".dropdown-submenu > a").forEach(function (el) {
+        el.addEventListener("click", function (el_evt) {
+          let next = el.nextElementSibling;
+          if (next) {
+            next.classList.toggle("show");
+            el_evt.stopPropagation();
+            el_evt.preventDefault();
+          }
+        });
+      });
+
+      const box = document.getElementById("something");
+      if (box) {
+        box.style.display = "block";
+      }
+    </script>
+
+
+  </main>
+
+  </body>
+</html>

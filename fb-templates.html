@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facebook Cover Templates | Graphic Studio</title>
+  <meta name="description" content="Browse premium Facebook cover templates. Click any template to customize it live with editable text layers.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="editor-styles.css">
+  <style>
+    body {
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #0e1318;
+    }
+
+    .nav-glass {
+      background: rgba(6, 57, 112, 0.82) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .gs-logo-badge {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #8b3dff, #ff8a3d);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      margin-right: 12px;
+      box-shadow: 0 0 15px rgba(139, 61, 255, 0.5);
+    }
+
+    /* Facebook Cover 2.7:1 aspect ratio */
+    .fb-aspect {
+      aspect-ratio: 820 / 312;
+    }
+
+    .link-btn {
+      padding: 12px 28px;
+      background: linear-gradient(135deg, #1877f2, #166fe5);
+      color: white;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 700;
+      box-shadow: 0 10px 20px rgba(24, 119, 242, 0.25);
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: none;
+    }
+
+    .link-btn:hover {
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 0 15px 30px rgba(24, 119, 242, 0.45);
+      color: white;
+    }
+
+    .breadcrumb-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1877f2;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    /* Filter Chips */
+    .filter-chip {
+      padding: 10px 20px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-weight: 700;
+      color: #374151;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+      cursor: pointer;
+    }
+
+    .filter-chip:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+      transform: translateY(-2px);
+    }
+
+    .filter-chip.active {
+      background: #eff6ff;
+      border-color: #1877f2;
+      color: #1877f2;
+      box-shadow: 0 4px 12px rgba(24, 119, 242, 0.15);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav-glass sticky-top py-4 px-8">
+    <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-8">
+        <a href="graphic-template.html" class="flex items-center no-underline text-white font-bold text-2xl tracking-tight">
+          <div class="gs-logo-badge">GS</div>
+          GraphicStudio
+        </a>
+        <a href="graphic-template.html" target="_top" class="flex items-center gap-2 text-white/70 hover:text-white no-underline font-bold transition-all px-4 py-2 rounded-lg hover:bg-white/10">
+          <i class="fas fa-arrow-left"></i>
+          Go Back
+        </a>
+      </div>
+      <div class="flex items-center gap-4 text-white font-bold">
+        <span>Ready to Create?</span>
+        <button class="bg-[#1877f2] px-6 py-2 rounded-full shadow-lg hover:scale-105 transition-all text-sm">PRO EDITOR</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-[1440px] mx-auto px-8 py-16">
+
+    <!-- Header Section -->
+    <div class="mb-12">
+      <div class="breadcrumb-text">Home › Templates › Facebook</div>
+      <h1 class="text-6xl font-black mb-8 tracking-tight">
+        Facebook <span class="text-[#1877f2]">Covers</span>
+      </h1>
+
+      <!-- Search & Filter Bar -->
+      <div class="flex flex-wrap items-center gap-3 mb-10">
+        <!-- Search Input -->
+        <div class="relative flex-1 min-w-[300px]">
+          <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input type="text" placeholder="Search thousands of templates"
+            class="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-lg shadow-sm">
+        </div>
+
+        <!-- All Filters Button -->
+        <button
+          class="flex items-center gap-2 px-4 py-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all font-bold text-gray-700 shadow-sm">
+          <i class="fas fa-sliders-h"></i>
+          All Filters
+        </button>
+
+        <!-- Dynamic Filter Chips -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="filterCategory('all')"
+            class="filter-chip active border-[#1877f2] text-[#1877f2]">All</button>
+          <button onclick="filterCategory('modern')" class="filter-chip">Modern <i
+              class="fas fa-chevron-down text-[10px] ml-1 opacity-40"></i></button>
+          <button onclick="filterCategory('festival')" class="filter-chip">Festival <i
+              class="fas fa-chevron-down text-[10px] ml-1 opacity-40"></i></button>
+          <button onclick="filterCategory('quotes')" class="filter-chip">Quotes <i
+              class="fas fa-chevron-down text-[10px] ml-1 opacity-40"></i></button>
+          <button onclick="filterCategory('event')" class="filter-chip">Events <i
+              class="fas fa-chevron-down text-[10px] ml-1 opacity-40"></i></button>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- Template Grid -->
+    <div id="templateGrid" class="grid grid-cols-1 md:grid-cols-2 gap-12">
+      <!-- Dynamically filled by script.js -->
+    </div>
+
+    <!-- Footer Hint -->
+    <div class="mt-20 text-center text-gray-500 font-bold flex items-center justify-center gap-2">
+      <i class="fas fa-info-circle text-gray-400"></i>
+      Click on any text to edit directly on the canvas
+    </div>
+
+  </main>
+
+  <footer class="py-12 border-t border-gray-100 mt-20 text-center">
+    <p class="text-gray-400 font-bold">© 2026 Graphic Studio. Your profile, elevated. 🔵</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // Overwrite window.onload from script.js for this specific page
+    window.onload = () => {
+      loadCollection('facebook');
+      applyFBAspect();
+    };
+
+    function filterCategory(category) {
+      // Manage Active State for Chips
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.classList.remove('active');
+        chip.classList.remove('border-[#1877f2]', 'text-[#1877f2]');
+        if (chip.innerText.toLowerCase().includes(category.toLowerCase())) {
+          chip.classList.add('active', 'border-[#1877f2]', 'text-[#1877f2]');
+        } else if (category === 'all' && chip.innerText === 'All') {
+          chip.classList.add('active', 'border-[#1877f2]', 'text-[#1877f2]');
+        }
+      });
+
+      // Load the filtered collection
+      loadCollection('facebook', category);
+      applyFBAspect();
+    }
+
+    function applyFBAspect() {
+      setTimeout(() => {
+        document.querySelectorAll('#templateGrid .aspect-\\[3\\/4\\]').forEach(el => {
+          el.classList.remove('aspect-[3/4]');
+          el.classList.add('fb-aspect');
+        });
+      }, 350);
+    }
+  </script>
+</body>
+</html>

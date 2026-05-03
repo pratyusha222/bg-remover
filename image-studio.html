@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Studio | Edit & Remove Background</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      background-attachment: fixed;
+      color: #0e1318;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+        background: rgba(6, 57, 112, 0.95) !important;
+        backdrop-filter: blur(12px);
+        padding: 15px 0;
+    }
+
+    .studio-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 40px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .studio-card {
+      background: white;
+      border-radius: 50px;
+      padding: 60px 40px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.05);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .studio-card:hover { 
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.1);
+    }
+
+    .icon-box {
+      width: 90px;
+      height: 90px;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: white;
+      margin-bottom: 35px;
+      box-shadow: 0 15px 30px rgba(137, 207, 240, 0.3);
+      background: linear-gradient(135deg, #89cff0, #ffb6c1);
+    }
+
+    .studio-card h2 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      margin-bottom: 20px;
+      color: #1a202c;
+    }
+
+    .studio-card p {
+      color: #718096;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 45px;
+      max-width: 340px;
+    }
+
+    .upload-zone {
+      width: 100%;
+      border: 3px dashed #edf2f7;
+      border-radius: 30px;
+      padding: 50px 20px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+
+    .upload-zone:hover {
+      border-color: #ffb6c1;
+      background: #fdf2f8;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 36px;
+      border-radius: 20px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(244, 114, 182, 0.3);
+      background: linear-gradient(135deg, #89cff0, #ffb6c1);
+      border: none;
+      font-size: 1.1rem;
+    }
+
+    .format-tags {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 25px;
+    }
+
+    .tag {
+      background: #edf2f7;
+      color: #4a5568;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .file-input { display: none; }
+  </style>
+</head>
+<body>
+
+  <nav class="sticky-top" style="background: linear-gradient(135deg, #89cff0, #ffb6c1) !important;">
+    <div class="container flex justify-between items-center text-white">
+      <a href="graphic-template.html" class="flex items-center no-underline text-white font-bold text-2xl">
+        <img src="graphics.png" alt="Logo" class="h-10 w-10 mr-3 rounded-lg">
+        GraphicStudio
+      </a>
+      <a href="graphic-template.html" target="_top" class="font-bold border border-white/30 px-6 py-2 rounded-xl hover:bg-white/10 transition-all no-underline text-white">Back to Home</a>
+    </div>
+  </nav>
+
+  <section class="studio-section">
+    <div class="studio-grid">
+      
+      <!-- CARD 1: Edit Image -->
+      <div class="studio-card card-edit">
+        <div class="icon-box">
+          <i class="fas fa-magic"></i>
+        </div>
+        <h2>Edit Your Image</h2>
+        <p>Transform any photo with powerful AI adjustments and filters instantly.</p>
+        
+        <div class="upload-zone" onclick="document.getElementById('editFile').click()">
+          <button class="upload-btn">Upload your image</button>
+          <div class="text-gray-400 font-medium text-sm">or drag & drop it here</div>
+          <div class="format-tags">
+            <span class="tag">JPG</span>
+            <span class="tag">PNG</span>
+            <span class="tag">WEBP</span>
+            <span class="tag">SVG</span>
+          </div>
+          <input type="file" id="editFile" class="file-input" accept="image/*" onchange="handleImageUpload(this, 'edit')">
+        </div>
+      </div>
+
+      <!-- CARD 2: Background Remover -->
+      <div class="studio-card card-bg" style="position:relative;">
+        <div class="icon-box">
+          <i class="fas fa-eraser"></i>
+        </div>
+        <h2>Background Remover</h2>
+        <p>Instantly erase any background and isolate your subject with one click.</p>
+        
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="bgUploadZone" onclick="document.getElementById('bgFile').click()">
+          <button class="upload-btn">Upload your image</button>
+          <div class="text-gray-400 font-medium text-sm">or drag & drop it here</div>
+          <div class="format-tags">
+            <span class="tag">JPG</span>
+            <span class="tag">PNG</span>
+            <span class="tag">WEBP</span>
+          </div>
+          <input type="file" id="bgFile" class="file-input" accept="image/*">
+        </div>
+
+        <!-- Remove BG Button (appears after file selected) -->
+        <div class="flex flex-col gap-3 w-full items-center mt-4">
+          <button id="removeBgBtn" onclick="upload()" style="display:none; padding:14px 30px; border-radius:16px; font-weight:800; color:white; border:none; cursor:pointer; background:linear-gradient(135deg, #89cff0, #ffb6c1); box-shadow:0 8px 20px rgba(0,0,0,0.1); font-size:1rem; transition:all 0.3s; width: 100%;">
+            <i class="fas fa-magic"></i> Remove Background
+          </button>
+          
+          <a href="manual-editor.html" id="manualEditLink" style="display:none; padding:14px 30px; border-radius:16px; font-weight:800; color: #64748b; border: 2px solid #e2e8f0; cursor:pointer; background: white; font-size:1rem; transition:all 0.3s; width: 100%; text-decoration: none;">
+            <i class="fas fa-cut"></i> Manual Editor
+          </a>
+        </div>
+
+        <!-- Processing overlay -->
+        <div id="bgProcessingOverlay" style="display:none; position:absolute; inset:0; background:rgba(255,255,255,0.92); border-radius:40px; z-index:10; flex-direction:column; align-items:center; justify-content:center; gap:16px;">
+          <div style="width:52px;height:52px;border:4px solid #e2e8f0;border-top-color:#f472b6;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+          <p style="color:#334155;font-weight:800;font-size:1.1rem;margin:0;">AI Removing Background...</p>
+          <p style="color:#94a3b8;font-size:0.85rem;margin:0;">This may take a few seconds</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #removeBgBtn:hover { transform: translateY(-3px); filter: brightness(1.1); }
+  </style>
+
+  <script>
+    /* Standard image upload for the Edit Image card */
+    function handleImageUpload(input, mode) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+          sessionStorage.setItem('uploadedImage', e.target.result);
+          sessionStorage.setItem('editMode', mode);
+          window.location.href = 'editor.html';
+        };
+        
+        reader.readAsDataURL(file);
+      }
+    }
+
+    /* Show Remove BG and Manual Editor buttons when file is selected */
+    document.getElementById('bgFile').addEventListener('change', function() {
+      if (this.files && this.files[0]) {
+        document.getElementById('removeBgBtn').style.display = 'inline-block';
+        document.getElementById('manualEditLink').style.display = 'inline-block';
+        document.getElementById('bgUploadZone').querySelector('.upload-btn').textContent = this.files[0].name;
+      }
+    });
+
+    /* Background Remover – runs fully in-browser with imgly */
+    async function upload() {
+      const file = document.getElementById("bgFile").files[0];
+      if (!file) return;
+
+      const overlay = document.getElementById('bgProcessingOverlay');
+      overlay.style.display = 'flex';
+
+      try {
+        // We import imgly dynamically to avoid blocking the initial page load
+        const { default: imglyRemoveBackground } = await import('https://esm.sh/@imgly/background-removal@1.4.3');
+        
+        // Process image entirely in the browser
+        const blob = await imglyRemoveBackground(file, {
+          progress: (key, current, total) => {
+            // Optional: You could update a progress bar here
+            console.log(`Downloading AI Model (${key}): ${current} of ${total}`);
+          }
+        });
+        
+        // Convert blob to base64 data URL so it survives page navigation
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.readAsDataURL(blob);
+        });
+
+        sessionStorage.setItem('uploadedImage', dataUrl);
+        sessionStorage.setItem('editMode', 'bg');
+        window.location.href = 'bg-remover-editor.html';
+
+      } catch (err) {
+        overlay.style.display = 'none';
+        console.error("Upload error:", err);
+        alert('⚠️ Background removal failed. Error: ' + err.message);
+      }
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help Centre</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: #333;
+}
+
+/* Container */
+.container {
+  max-width: 800px;
+  margin: 50px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+/* Section Title */
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #6a9bd8; /* Muted blue */
+}
+
+/* Accordion */
+.accordion {
+  margin-bottom: 15px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #eee;
+}
+
+.accordion-header {
+  background: #f0f4fa; /* Very slight blue */
+  padding: 15px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.accordion-header:hover {
+  background: #e2ebf5;
+}
+
+.accordion-content {
+  max-height: 0;
+  overflow: hidden;
+  background: #fff;
+  padding: 0 15px;
+  transition: max-height 0.4s ease;
+}
+
+.accordion-content p {
+  margin: 15px 0;
+}
+
+/* Active */
+.accordion.active .accordion-content {
+  max-height: 200px;
+}
+
+/* Billing Cards */
+.billing {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.card {
+  background: linear-gradient(135deg, #89cff0, #ffb6c1);
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  width: 200px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.card h3 {
+  margin: 10px 0;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.card p {
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.card button {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  background: white;
+  color: #89cff0;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.card button:hover {
+  background: #fdf5f7; /* Very slight pink */
+  color: #ffb6c1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  
+  <div style="text-align: left; margin-bottom: 20px;">
+    <a href="graphic-template.html" style="text-decoration: none; color: #ff3d8b; font-weight: bold; font-size: 16px;">&larr; Back to Home</a>
+  </div>
+
+  <!-- FAQ Section -->
+  <h2>FAQ</h2>
+
+  <div class="accordion">
+    <div class="accordion-header">How to generate media?</div>
+    <div class="accordion-content">
+      <p>Click on "Generate Media" button and follow the steps.</p>
+    </div>
+  </div>
+
+  <div class="accordion">
+    <div class="accordion-header">How to customize template?</div>
+    <div class="accordion-content">
+      <p>Go to editor and use elements, colors, and text options.</p>
+    </div>
+  </div>
+
+  <div class="accordion">
+    <div class="accordion-header">Why my template is not applying?</div>
+    <div class="accordion-content">
+      <p>Check your internet connection or reload the page.</p>
+    </div>
+  </div>
+
+  <!-- Billing Section -->
+  <h2>Billing Plans</h2>
+
+  <div class="billing">
+
+    <div class="card">
+      <h3>Free</h3>
+      <p>₹0 / month</p>
+      <p>Basic features</p>
+      <button>Select</button>
+    </div>
+
+    <div class="card">
+      <h3>Pro</h3>
+      <p>₹199 / month</p>
+      <p>All features unlocked</p>
+      <button>Select</button>
+    </div>
+
+    <div class="card">
+      <h3>Premium</h3>
+      <p>₹499 / month</p>
+      <p>Priority support</p>
+      <button>Select</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const accordions = document.querySelectorAll(".accordion");
+
+accordions.forEach(acc => {
+  acc.querySelector(".accordion-header").addEventListener("click", () => {
+    acc.classList.toggle("active");
+  });
+});
+</script>
+
+</body>
+</html>

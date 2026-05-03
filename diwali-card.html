@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Diwali Card | Graphic Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: rgba(6, 57, 112, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+    nav a { text-decoration: none; color: white; font-weight: 700; }
+    nav a:hover { color: #fbbf24; }
+    .nav-left { display: flex; align-items: center; gap: 20px; }
+    .gs-badge {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #d946ef, #fbbf24);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #fff; font-size: 1rem;
+      box-shadow: 0 0 14px rgba(217,70,239,0.5);
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 6px;
+      color: rgba(255,255,255,0.75);
+      font-size: 0.95rem;
+    }
+    .back-btn:hover { color: #fff; }
+    .download-btn {
+      background: linear-gradient(135deg, #d946ef, #a21caf);
+      color: white; border: none;
+      padding: 10px 28px; border-radius: 50px;
+      font-weight: 700; font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(217,70,239,0.35);
+      transition: all 0.3s;
+    }
+    .download-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(217,70,239,0.5); }
+
+    /* ── Page Layout ── */
+    .page {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 48px;
+      padding: 48px 40px;
+    }
+
+    /* ── Card ── */
+    .card-wrap {
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .card {
+      position: relative;
+      width: 420px;
+      aspect-ratio: 9/16;
+      background: url('diwali_rangoli.jpg') center/cover no-repeat;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+
+    .hint-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: #fff;
+      background: rgba(0,0,0,0.55);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .edit {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #c40000;
+      text-align: center;
+      outline: none;
+      border: 2px dashed transparent;
+      background: transparent;
+      width: 85%;
+      font-family: 'Dancing Script', cursive;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+      transition: border-color 0.2s;
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: text;
+      word-break: break-word;
+    }
+    .edit:focus, .edit:hover {
+      border-color: rgba(196,0,0,0.4);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .title {
+      top: 7%;
+      font-size: clamp(32px, 8vw, 60px);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .note {
+      bottom: 8%;
+      font-size: clamp(16px, 3.5vw, 24px);
+      line-height: 1.55;
+      color: #8b0000;
+    }
+
+    /* ── Sidebar Controls ── */
+    .sidebar {
+      flex: 1;
+      max-width: 340px;
+      color: white;
+      padding-top: 8px;
+    }
+
+    .sidebar h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .sidebar p.sub {
+      color: rgba(255,255,255,0.55);
+      font-size: 0.95rem;
+      margin-bottom: 32px;
+    }
+
+    .ctrl-group { margin-bottom: 24px; }
+    .ctrl-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 8px;
+    }
+
+    .ctrl-group input[type="text"],
+    .ctrl-group textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: white;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+    }
+    .ctrl-group input[type="text"]:focus,
+    .ctrl-group textarea:focus {
+      border-color: #d946ef;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .ctrl-group input[type="color"] {
+      width: 48px; height: 38px;
+      border: none; border-radius: 8px;
+      cursor: pointer; background: none;
+    }
+
+    .color-row { display: flex; align-items: center; gap: 12px; }
+    .color-row span { font-size: 0.9rem; color: rgba(255,255,255,0.6); }
+
+    .font-size-row { display: flex; align-items: center; gap: 10px; }
+    .font-size-row input[type="range"] { flex: 1; accent-color: #d946ef; }
+    .font-size-row span { font-size: 0.9rem; color: rgba(255,255,255,0.6); min-width: 40px; }
+
+    .action-row { display: flex; gap: 12px; margin-top: 32px; }
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, #d946ef, #a21caf);
+      color: white; border: none;
+      padding: 14px; border-radius: 14px;
+      font-weight: 700; font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(217,70,239,0.5); }
+
+    .btn-secondary {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      color: white; border: 1px solid rgba(255,255,255,0.15);
+      padding: 14px; border-radius: 14px;
+      font-weight: 700; font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+    /* Google Font for cursive */
+    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap');
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="nav-left">
+      <a href="graphic-template.html" target="_top" style="display:flex;align-items:center;gap:10px;">
+        <div class="gs-badge">GS</div>
+        <span style="font-size:1.3rem;">GraphicStudio</span>
+      </a>
+      <a href="invitation-templates.html" target="_top" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Invitations
+      </a>
+    </div>
+    <button class="download-btn" onclick="downloadCard()">
+      <i class="fas fa-download" style="margin-right:6px;"></i> Download Card
+    </button>
+  </nav>
+
+  <!-- Main -->
+  <div class="page">
+
+    <!-- Card Preview -->
+    <div class="card-wrap">
+      <div class="card" id="diwaliCard">
+        <div class="hint-badge">✏️ Click text to edit</div>
+        <div class="edit title" id="cardTitle" contenteditable="true">Happy Diwali</div>
+        <div class="edit note"  id="cardNote"  contenteditable="true">Wishing you and your family happiness, prosperity and a bright Diwali.</div>
+      </div>
+    </div>
+
+    <!-- Controls Sidebar -->
+    <div class="sidebar">
+      <h2>✨ Diwali Card Editor</h2>
+      <p class="sub">Personalise your card — click any text on the card or use the controls below.</p>
+
+      <div class="ctrl-group">
+        <label>Title Text</label>
+        <input type="text" id="titleInput" value="Happy Diwali" oninput="syncTitle(this.value)">
+      </div>
+
+      <div class="ctrl-group">
+        <label>Title Colour</label>
+        <div class="color-row">
+          <input type="color" id="titleColor" value="#c40000" oninput="document.getElementById('cardTitle').style.color = this.value">
+          <span>Click to pick colour</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <label>Title Font Size</label>
+        <div class="font-size-row">
+          <input type="range" id="titleSize" min="20" max="80" value="52" oninput="changeFontSize('cardTitle', this.value, 'titleSizeVal')">
+          <span id="titleSizeVal">52px</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <label>Your Note / Message</label>
+        <textarea id="noteInput" rows="3" oninput="syncNote(this.value)">Wishing you and your family happiness, prosperity and a bright Diwali.</textarea>
+      </div>
+
+      <div class="ctrl-group">
+        <label>Note Colour</label>
+        <div class="color-row">
+          <input type="color" id="noteColor" value="#8b0000" oninput="document.getElementById('cardNote').style.color = this.value">
+          <span>Click to pick colour</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <label>Note Font Size</label>
+        <div class="font-size-row">
+          <input type="range" id="noteSize" min="12" max="40" value="18" oninput="changeFontSize('cardNote', this.value, 'noteSizeVal')">
+          <span id="noteSizeVal">18px</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <label>Decorations</label>
+        <button id="addFlower" class="btn-secondary w-full" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <i class="fas fa-leaf"></i> Add Flower Element
+        </button>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-primary" onclick="downloadCard()"><i class="fas fa-download" style="margin-right:6px;"></i>Download</button>
+        <button class="btn-secondary" onclick="resetCard()"><i class="fas fa-undo" style="margin-right:6px;"></i>Reset</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Two-way sync: card ↔ sidebar inputs ──
+    const cardTitle = document.getElementById('cardTitle');
+    const cardNote  = document.getElementById('cardNote');
+    const titleInput = document.getElementById('titleInput');
+    const noteInput  = document.getElementById('noteInput');
+
+    cardTitle.addEventListener('input', () => { titleInput.value = cardTitle.innerText; });
+    cardNote.addEventListener('input',  () => { noteInput.value  = cardNote.innerText;  });
+
+    function syncTitle(val) { cardTitle.innerText = val; }
+    function syncNote(val)  { cardNote.innerText  = val;  }
+
+    function changeFontSize(elId, val, labelId) {
+      document.getElementById(elId).style.fontSize = val + 'px';
+      document.getElementById(labelId).innerText = val + 'px';
+    }
+
+    function resetCard() {
+      cardTitle.innerText = 'Happy Diwali';
+      cardNote.innerText  = 'Wishing you and your family happiness, prosperity and a bright Diwali.';
+      titleInput.value = 'Happy Diwali';
+      noteInput.value  = 'Wishing you and your family happiness, prosperity and a bright Diwali.';
+      cardTitle.style.color = '#c40000';
+      cardNote.style.color  = '#8b0000';
+      cardTitle.style.fontSize = '52px';
+      cardNote.style.fontSize  = '18px';
+      document.getElementById('titleColor').value = '#c40000';
+      document.getElementById('noteColor').value  = '#8b0000';
+      document.getElementById('titleSize').value  = '52';
+      document.getElementById('noteSize').value   = '18';
+      document.getElementById('titleSizeVal').innerText = '52px';
+      document.getElementById('noteSizeVal').innerText  = '18px';
+    }
+
+    // ── Flower Decoration Logic ──
+    document.getElementById('addFlower').onclick = () => {
+      const card = document.getElementById('diwaliCard');
+      const el = document.createElement('img');
+      el.src = 'https://img.freepik.com/free-vector/corner-frame-flowers-botanical_24877-81678.jpg?semt=ais_hybrid&w=740&q=80';
+      el.style.position = 'absolute';
+      el.style.width = '140px';
+      el.style.left = '50%';
+      el.style.top = '50%';
+      el.style.transform = 'translate(-50%, -50%)';
+      el.style.cursor = 'move';
+      el.style.zIndex = '5';
+      el.title = 'Double click to delete';
+      
+      card.appendChild(el);
+
+      let down = false, ox = 0, oy = 0;
+      el.onmousedown = (e) => {
+        e.preventDefault();
+        down = true;
+        const rect = el.getBoundingClientRect();
+        ox = e.clientX - rect.left;
+        oy = e.clientY - rect.top;
+        el.style.transform = 'none'; // Remove centering transform once dragged
+      };
+
+      document.addEventListener('mousemove', (e) => {
+        if (!down) return;
+        const r = card.getBoundingClientRect();
+        let x = e.clientX - r.left - ox;
+        let y = e.clientY - r.top - oy;
+        
+        // Constrain to card boundaries (optional but recommended)
+        x = Math.max(0, Math.min(x, r.width - el.offsetWidth));
+        y = Math.max(0, Math.min(y, r.height - el.offsetHeight));
+
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+      });
+
+      document.addEventListener('mouseup', () => down = false);
+      el.ondblclick = () => el.remove();
+    };
+
+    // ── Download as PNG using html2canvas ──
+    function downloadCard() {
+      // Hide hint badge before capture
+      const hint = document.querySelector('.hint-badge');
+      hint.style.display = 'none';
+
+      if (typeof html2canvas !== 'undefined') {
+        html2canvas(document.getElementById('diwaliCard'), { scale: 2, useCORS: true }).then(canvas => {
+          hint.style.display = '';
+          const link = document.createElement('a');
+          link.download = 'diwali-card.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        });
+      } else {
+        // Load html2canvas dynamically
+        const script = document.createElement('script');
+        script.src = 'https://html2canvas.hertzen.com/dist/html2canvas.min.js';
+        script.onload = () => downloadCard();
+        document.head.appendChild(script);
+        hint.style.display = '';
+      }
+    }
+  </script>
+
+</body>
+</html>

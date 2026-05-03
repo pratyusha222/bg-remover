@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pro Template Editor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="pro-template-editor">
+
+<div id="toolbar">
+    <button id="addText">Text</button>
+    <button id="addRect">Rectangle</button>
+    <button id="addCircle">Circle</button>
+    <button id="addIcon">⭐ Icon</button>
+
+    <input type="color" id="textColor">
+
+    <select id="fontFamily">
+        <option value="Poppins">Poppins</option>
+        <option value="Arial">Arial</option>
+        <option value="Roboto">Roboto</option>
+        <option value="Times New Roman">Times New Roman</option>
+    </select>
+
+    <input type="file" id="bgUpload">
+
+    <button id="saveBtn">Save</button>
+    <button id="loadBtn">Load</button>
+    <input type="file" id="loadFile" style="display:none;">
+</div>
+
+<div id="canvas"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Test</title>
+</head>
+<body>
+  <input type="file" id="file" />
+  <img id="img" />
+  <script type="module">
+    import imglyRemoveBackground, { Config } from 'https://esm.sh/@imgly/background-removal@1.4.3';
+    
+    document.getElementById('file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      const blob = await imglyRemoveBackground(file);
+      const url = URL.createObjectURL(blob);
+      document.getElementById('img').src = url;
+    });
+  </script>
+</body>
+</html>

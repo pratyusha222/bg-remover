@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graphic Studio | Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      background-attachment: fixed;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Sleek Top Toolbar */
+    .top-toolbar {
+      background: linear-gradient(to right, #0e1318, #1a2333);
+      color: white;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .gs-logo-badge {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #a855f7, #3b82f6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+
+    .gs-logo-badge:hover {
+      transform: scale(1.05) rotate(5deg);
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.6);
+      color: white;
+    }
+
+    .toolbar-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .toolbar-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .export-btn {
+      background: #a855f7;
+      border: none;
+      box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+    }
+
+    .export-btn:hover {
+      background: #9333ea;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
+    }
+
+    /* Main Workspace */
+    .editor-main {
+      flex: 1;
+      display: flex;
+      position: relative;
+    }
+
+    /* Primary Sidebar */
+    .sidebar {
+      width: 76px;
+      background-color: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 16px;
+      z-index: 40;
+      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.03);
+    }
+
+    .sidebar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #6b7280;
+      transition: all 0.2s;
+    }
+
+    .sidebar-item i {
+      font-size: 1.4rem;
+      margin-bottom: 5px;
+      transition: transform 0.2s;
+    }
+
+    .sidebar-item:hover {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    .sidebar-item:hover i {
+      transform: scale(1.1);
+    }
+
+    .sidebar-item.active {
+      background-color: #f3e8ff;
+      color: #a855f7;
+    }
+
+    /* Secondary Tools Panel */
+    .tools-panel {
+      width: 320px;
+      background-color: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      overflow-y: auto;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 10px 0 20px rgba(0, 0, 0, 0.02);
+      height: calc(100vh - 64px);
+      /* Constraint to viewport height minus toolbar */
+    }
+
+    /* Premium Custom Scrollbar */
+    .tools-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .tools-panel::-webkit-scrollbar-track {
+      background: #f9fafb;
+    }
+
+    .tools-panel::-webkit-scrollbar-thumb {
+      background: #e5e7eb;
+      border-radius: 10px;
+    }
+
+    .tools-panel::-webkit-scrollbar-thumb:hover {
+      background: #d1d5db;
+    }
+
+    .panel-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: 40px;
+      /* Space at the bottom for better scrolling */
+    }
+
+    .tools-header {
+      padding: 20px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 10px 10px 40px;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 20px;
+    }
+
+    .asset-card {
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/5;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid #e5e7eb;
+      transition: all 0.3s;
+    }
+
+    .asset-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      border-color: #a855f7;
+    }
+
+    /* Canvas Area Pattern */
+    .canvas-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: auto;
+      background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .canvas-board {
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+      background-color: white;
+      position: relative;
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform-origin: center;
+    }
+
+    /* Editor bounding box mock */
+    .bounding-box {
+      position: absolute;
+      inset: -2px;
+      border: 2px solid #a855f7;
+      pointer-events: none;
+      display: none;
+      z-index: 10;
+    }
+
+    .canvas-board:hover .bounding-box {
+      display: block;
+    }
+
+    .resize-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: white;
+      border: 2px solid #a855f7;
+      border-radius: 50%;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .handle-tl {
+      top: -6px;
+      left: -6px;
+      cursor: nwse-resize;
+    }
+
+    .handle-tr {
+      top: -6px;
+      right: -6px;
+      cursor: nesw-resize;
+    }
+
+    .handle-bl {
+      bottom: -6px;
+      left: -6px;
+      cursor: nesw-resize;
+    }
+
+    .handle-br {
+      bottom: -6px;
+      right: -6px;
+      cursor: nwse-resize;
+    }
+
+    /* Canvas controls floating bar */
+    .canvas-controls {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border-radius: 14px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+      z-index: 20;
+    }
+
+    .control-btn {
+      color: #4b5563;
+      transition: 0.2s;
+    }
+
+    .control-btn:hover {
+      color: #a855f7;
+    }
+
+    /* Right Properties Panel */
+    .properties-panel {
+      width: 280px;
+      background-color: #ffffff;
+      border-left: 1px solid #e5e7eb;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      box-shadow: -10px 0 20px rgba(0, 0, 0, 0.02);
+    }
+
+    .prop-section {
+      padding: 20px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .prop-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #111827;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Custom range */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #a855f7;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: #e5e7eb;
+      border-radius: 2px;
+    }
+
+    /* Floating Contextual Toolbar */
+    .floating-text-toolbar {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      border: 1px solid #e5e7eb;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    .floating-text-toolbar button {
+      background: none;
+      border: none;
+      color: #374151;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+
+    .floating-text-toolbar button:hover {
+      background: #f3f4f6;
+      color: #7c3aed;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    /* Context Menu Styles */
+    .context-menu {
+      position: absolute;
+      display: none;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      min-width: 220px;
+      padding: 8px 0;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    .context-menu-item {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #374151;
+      transition: all 0.2s;
+    }
+
+    .context-menu-item:hover {
+      background-color: #f3f4f6;
+      color: #7c3aed;
+    }
+
+    .context-menu-item i {
+      width: 18px;
+      text-align: center;
+      font-size: 1rem;
+      opacity: 0.7;
+    }
+
+    .context-menu-shortcut {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      font-weight: 400;
+    }
+
+    .context-menu-divider {
+      height: 1px;
+      background-color: #f3f4f6;
+      margin: 6px 0;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Toolbar -->
+  <header class="top-toolbar">
+    <div class="flex items-center gap-6">
+      <a href="index.html" class="gs-logo-badge">GS</a>
+      <div class="flex items-center text-sm">
+        <a href="index.html" class="text-gray-400 hover:text-white transition">Home</a>
+        <i class="fas fa-chevron-right text-gray-600 text-xs mx-3"></i>
+        <a href="#" class="text-gray-400 hover:text-white transition">Templates</a>
+        <i class="fas fa-chevron-right text-gray-600 text-xs mx-3"></i>
+        <span id="editor-title"
+          class="font-bold cursor-text hover:text-purple-400 transition underline decoration-dashed decoration-gray-600 underline-offset-4 max-w-[250px] truncate">
+          Untitled Design
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 mx-auto">
+      <button onclick="addText('Text', 28)" class="toolbar-btn hover:text-purple-400"><i class="fas fa-font"></i>
+        Text</button>
+      <button onclick="addRect()" class="toolbar-btn hover:text-purple-400"><i class="fas fa-square"></i>
+        Rectangle</button>
+      <button onclick="deleteActiveObject()" class="toolbar-btn text-red-300 hover:text-red-400 border-red-500/30"><i
+          class="fas fa-trash"></i> Delete</button>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="text-gray-400 text-xs font-medium mr-4 flex items-center gap-2">
+        <i class="fas fa-check-circle text-emerald-400"></i> Saved
+      </div>
+      <button class="toolbar-btn"><i class="fas fa-undo"></i></button>
+      <button class="toolbar-btn"><i class="fas fa-redo text-gray-500"></i></button>
+      <div class="w-px h-6 bg-white/20 mx-1"></div>
+      <button class="toolbar-btn"><i class="fas fa-play"></i> Preview</button>
+      <button class="toolbar-btn export-btn"><i class="fas fa-arrow-down"></i> Export</button>
+    </div>
+  </header>
+
+  <div class="editor-main">
+
+    <!-- Primary Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-item active" onclick="switchTab(this, 'Templates')">
+        <i class="fas fa-table-cells"></i>
+        <span>Templates</span>
+      </div>
+      <div class="sidebar-item" onclick="switchTab(this, 'Elements')">
+        <i class="fas fa-shapes"></i>
+        <span>Elements</span>
+      </div>
+      <div class="sidebar-item" onclick="switchTab(this, 'Text')">
+        <i class="fas fa-font"></i>
+        <span>Text</span>
+      </div>
+      <div class="sidebar-item" onclick="switchTab(this, 'Photos')">
+        <i class="fas fa-image"></i>
+        <span>Photos</span>
+      </div>
+      <div class="sidebar-item" onclick="switchTab(this, 'Uploads')">
+        <i class="fas fa-cloud-arrow-up"></i>
+        <span>Uploads</span>
+      </div>
+      <div class="sidebar-item mt-auto mb-4" onclick="switchTab(this, 'AI Magic')">
+        <i class="fas fa-hat-wizard text-purple-500"></i>
+        <span>AI Magic</span>
+      </div>
+    </div>
+
+    <!-- Secondary Tools Panel -->
+    <div class="tools-panel" id="toolsPanel">
+      <div class="tools-header">
+        <h3 class="font-bold text-lg text-gray-900 mb-4" id="panelTitle">Design</h3>
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-3.5 text-gray-400 text-sm"></i>
+          <input type="text" id="panelSearch" placeholder="Search templates..." class="search-input">
+        </div>
+      </div>
+
+      <!-- TEMPLATES PANEL CONTENT (Formerly Design) -->
+      <div id="panel-Templates" class="panel-content block">
+        <div class="px-5 pt-4 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+          <button
+            class="px-3 py-1 bg-gray-900 text-white text-xs font-semibold rounded-full whitespace-nowrap">All</button>
+          <button
+            class="px-3 py-1 border border-gray-300 text-gray-600 text-xs font-semibold rounded-full hover:bg-gray-50 whitespace-nowrap">Minimal</button>
+          <button
+            class="px-3 py-1 border border-gray-300 text-gray-600 text-xs font-semibold rounded-full hover:bg-gray-50 whitespace-nowrap">Corporate</button>
+        </div>
+
+        <div class="asset-grid" id="templatesAssetGrid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- TEXT PANEL CONTENT -->
+      <div id="panel-Text" class="panel-content hidden px-5 pt-4">
+
+        <div class="space-y-3 mb-8">
+          <button onclick="addText('Add a heading', 42, true)"
+            class="w-full py-4 bg-gray-50 border border-gray-200 rounded-xl font-black text-2xl text-left px-5 hover:bg-gray-100 hover:border-purple-300 transition-all">Add
+            a heading</button>
+          <button onclick="addText('Add a subheading', 24, true)"
+            class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl font-bold text-lg text-left px-5 hover:bg-gray-100 hover:border-purple-300 transition-all">Add
+            a subheading</button>
+          <button onclick="addText('Add body text', 16, false)"
+            class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl font-medium text-sm text-left px-5 hover:bg-gray-100 hover:border-purple-300 transition-all">Add
+            body text</button>
+        </div>
+
+        <div class="space-y-2">
+          <!-- Advanced styles will be injected here -->
+        </div>
+
+      </div>
+
+      <!-- ELEMENTS PANEL CONTENT -->
+      <div id="panel-Elements" class="panel-content hidden px-5 pt-4">
+        <h4 class="font-bold text-sm mb-3">Shapes</h4>
+        <div class="grid grid-cols-4 gap-2 mb-6">
+          <div
+            class="aspect-square bg-gray-200 rounded-md hover:bg-purple-100 cursor-pointer flex items-center justify-center">
+            <i class="fas fa-square text-gray-500"></i>
+          </div>
+          <div
+            class="aspect-square bg-gray-200 rounded-full hover:bg-purple-100 cursor-pointer flex items-center justify-center">
+            <i class="fas fa-circle text-gray-500"></i>
+          </div>
+          <div
+            class="aspect-square bg-gray-200 rounded-md hover:bg-purple-100 cursor-pointer flex items-center justify-center">
+            <i class="fas fa-play text-gray-500"></i>
+          </div>
+          <div
+            class="aspect-square bg-gray-200 rounded-md hover:bg-purple-100 cursor-pointer flex items-center justify-center">
+            <i class="fas fa-star text-gray-500"></i>
+          </div>
+        </div>
+
+        <h4 class="font-bold text-sm mb-3">Graphics</h4>
+        <div class="grid grid-cols-3 gap-3 mb-8" id="graphicsAssetGrid">
+          <!-- Premium Floral Collection -->
+          <div
+            onclick="addAssetToCanvas('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQhuueaCHKzpQntjiSBClnWA_G4kbzPpTCvQ&s')"
+            class="aspect-square bg-slate-50 border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQhuueaCHKzpQntjiSBClnWA_G4kbzPpTCvQ&s"
+              class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+          </div>
+          <div
+            onclick="addAssetToCanvas('https://images.rawpixel.com/image_png_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvcm01MTMtYi0wMDEtbDE0aWMyMzAucG5n.png')"
+            class="aspect-square bg-slate-50 border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+            <img
+              src="https://images.rawpixel.com/image_png_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvcm01MTMtYi0wMDEtbDE0aWMyMzAucG5n.png"
+              class=" w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+          </div>
+          <div onclick="addAssetToCanvas('https://icon2.cleanpng.com/ci4/lie/wnk/vsqmkx9v1.webp')"
+            class="aspect-square bg-slate-50 border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+            <img src="https://icon2.cleanpng.com/ci4/lie/wnk/vsqmkx9v1.webp"
+              class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+          </div>
+          <!-- Culinary & Lifestyle Icons -->
+          <div
+            onclick="addAssetToCanvas('https://png.pngtree.com/png-vector/20230808/ourmid/pngtree-fried-fish-png-image_6884022.png')"
+            class="aspect-square bg-slate-50 border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+            <img src="https://png.pngtree.com/png-vector/20230808/ourmid/pngtree-fried-fish-png-image_6884022.png"
+              class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+          </div>
+          <div
+            onclick="addAssetToCanvas('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC90BIgsXp0FCIlBIylofv2SvtY46ysHFCpg&s')"
+            class="aspect-square bg-slate-50 border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC90BIgsXp0FCIlBIylofv2SvtY46ysHFCpg&s"
+              class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+          </div>
+          <div onclick="addAssetToCanvas('https://cdn-icons-png.flaticon.com/256/6039/6039575.png')"
+            class="aspect-square bg-slate-50 border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+            <img src="https://cdn-icons-png.flaticon.com/256/6039/6039575.png"
+              class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+          </div>
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://static.vecteezy.com/system/resources/thumbnails/024/628/617/small/flower-bouquet-floral-clip-art-element-transparent-background-png.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img
+            src="https://static.vecteezy.com/system/resources/thumbnails/024/628/617/small/flower-bouquet-floral-clip-art-element-transparent-background-png.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://images.rawpixel.com/image_png_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L3JtNDY3YmF0Y2g3LWZsb3dlci0wMDhfMS5wbmc.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img
+            src="https://images.rawpixel.com/image_png_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L3JtNDY3YmF0Y2g3LWZsb3dlci0wMDhfMS5wbmc.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://png.pngtree.com/png-vector/20220224/ourmid/pngtree-mandala-modern-vector-png-png-image_4462116.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img
+            src="https://png.pngtree.com/png-vector/20220224/ourmid/pngtree-mandala-modern-vector-png-png-image_4462116.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+
+        <!-- Decorative Swirls & Dividers -->
+        <div
+          onclick="addAssetToCanvas('https://e7.pngegg.com/pngimages/129/795/png-clipart-europe-arabesco-leaf-text-thumbnail.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img src="https://e7.pngegg.com/pngimages/129/795/png-clipart-europe-arabesco-leaf-text-thumbnail.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTksYwqkRUfcNsVUjOhaf9Q2QM3VoqVLVUF_Q&s')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTksYwqkRUfcNsVUjOhaf9Q2QM3VoqVLVUF_Q&s"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://w7.pngwing.com/pngs/332/984/png-transparent-green-swirl-flowers-art-butterfly-vine-drawing-flower-swirl-leaf-text-insects.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img
+            src="https://w7.pngwing.com/pngs/332/984/png-transparent-green-swirl-flowers-art-butterfly-vine-drawing-flower-swirl-leaf-text-insects.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://e7.pngegg.com/pngimages/769/1007/png-clipart-flower-vine-pink-flower-vine-flower-arranging-leaf-thumbnail.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img
+            src="https://e7.pngegg.com/pngimages/769/1007/png-clipart-flower-vine-pink-flower-vine-flower-arranging-leaf-thumbnail.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKbyGqissOD0kipKkR0h8jivYgKoL9-PA0-w&s')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKbyGqissOD0kipKkR0h8jivYgKoL9-PA0-w&s"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://png.pngtree.com/png-vector/20230302/ourmid/pngtree-watercolor-rose-flower-bouquet-for-wedding-decoration-png-image_6626643.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img
+            src="https://png.pngtree.com/png-vector/20230302/ourmid/pngtree-watercolor-rose-flower-bouquet-for-wedding-decoration-png-image_6626643.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+
+        <!-- Culinary & Lifestyle Icons -->
+        <div
+          onclick="addAssetToCanvas('https://png.pngtree.com/png-vector/20230808/ourmid/pngtree-fried-fish-png-image_6884022.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img src="https://png.pngtree.com/png-vector/20230808/ourmid/pngtree-fried-fish-png-image_6884022.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC90BIgsXp0FCIlBIylofv2SvtY46ysHFCpg&s')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC90BIgsXp0FCIlBIylofv2SvtY46ysHFCpg&s"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div onclick="addAssetToCanvas('https://cdn-icons-png.flaticon.com/256/6039/6039575.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img src="https://cdn-icons-png.flaticon.com/256/6039/6039575.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div onclick="addAssetToCanvas('https://cdn-icons-png.flaticon.com/256/4359/4359623.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img src="https://cdn-icons-png.flaticon.com/256/4359/4359623.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaDBGMzbX-kFrhxlCgWzMnf9evf-I5XSdycw&s')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaDBGMzbX-kFrhxlCgWzMnf9evf-I5XSdycw&s"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+        <div
+          onclick="addAssetToCanvas('https://static.vecteezy.com/system/resources/thumbnails/019/607/032/small/taco-graphic-clipart-design-free-png.png')"
+          class="aspect-square bg-white border border-gray-100 rounded-xl overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg transition-all duration-300 group">
+          <img
+            src="https://static.vecteezy.com/system/resources/thumbnails/019/607/032/small/taco-graphic-clipart-design-free-png.png"
+            class="w-full h-full object-contain p-2 group-hover:scale-110 transition-transform">
+        </div>
+      </div>
+
+
+    </div>
+
+    <!-- AI MAGIC PANEL CONTENT -->
+    <div id="panel-AI Magic" class="panel-content hidden px-5 pt-4">
+      <div class="bg-gradient-to-br from-purple-600 to-blue-600 p-5 rounded-xl text-white mb-4">
+        <h3 class="font-bold text-lg mb-2"><i class="fas fa-wand-magic-sparkles"></i> Magic Enhance</h3>
+        <p class="text-xs opacity-90 mb-3">Automatically improve color, lighting, and contrast with one click.</p>
+        <button class="w-full bg-white text-purple-600 py-2 rounded font-bold text-sm hover:bg-gray-50">Apply
+          Enhance</button>
+      </div>
+
+      <div class="border border-gray-200 p-4 rounded-xl hover:border-purple-300 cursor-pointer transition" onclick="removeBackground()">
+        <h4 class="font-bold text-sm text-gray-800 mb-1"><i class="fas fa-eraser text-pink-500 mr-2"></i> Background
+          Remover</h4>
+        <p class="text-xs text-gray-500">Instantly isolate your subject.</p>
+      </div>
+    </div>
+
+    <!-- PHOTOS PANEL CONTENT -->
+    <div id="panel-Photos" class="panel-content hidden px-5 pt-4">
+      <h4 class="font-bold text-sm mb-3">Recent Photos</h4>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="asset-card"><img src="cooking_1.jpg" class="w-full h-full object-cover"></div>
+        <div class="asset-card"><img src="cooking_2.jpg" class="w-full h-full object-cover"></div>
+        <div class="asset-card"><img src="cheesecake.jpg" class="w-full h-full object-cover"></div>
+        <div class="asset-card"><img src="cheeseburgers.webp" class="w-full h-full object-cover"></div>
+      </div>
+    </div>
+
+    <!-- UPLOADS PANEL CONTENT -->
+    <div id="panel-Uploads" class="panel-content hidden px-5 pt-8 text-center">
+      <div
+        class="border-2 border-dashed border-gray-200 rounded-xl p-8 hover:border-purple-400 transition cursor-pointer"
+        onclick="document.getElementById('bgUpload').click()">
+        <i class="fas fa-cloud-upload-alt text-4xl text-gray-300 mb-4"></i>
+        <h4 class="font-bold text-gray-700">Upload Media</h4>
+        <p class="text-xs text-gray-400 mt-2">Drag and drop or click to upload</p>
+      </div>
+      <input type="file" id="bgUpload" class="hidden" accept="image/*" onchange="handleFileUpload(this)">
+
+      <div class="mt-8">
+        <h4 class="text-left font-bold text-sm mb-3">Your Uploads</h4>
+        <div class="asset-grid" id="uploadsAssetGrid">
+          <!-- Uploaded images will appear here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Default Fallback Panel -->
+    <div id="panel-Other" class="panel-content hidden px-5 pt-8 text-center text-gray-400">
+      <i class="fas fa-tools text-4xl mb-4 opacity-50"></i>
+      <p>This tool section is empty.</p>
+    </div>
+
+  </div>
+
+  <!-- Main Canvas Wrapper -->
+  <div class="canvas-wrapper" id="canvasArea">
+
+    <!-- The Editing Canvas -->
+    <div id="canvas-container" class="canvas-board" style="width: 450px; height: 562px; position: relative;">
+      <!-- Contextual Text Toolbar -->
+      <div id="floatingTextToolbar" class="floating-text-toolbar">
+        <button onclick="toggleBold()"><i class="fas fa-bold"></i></button>
+        <button onclick="toggleItalic()"><i class="fas fa-italic"></i></button>
+        <div class="w-px h-6 bg-gray-200"></div>
+        <button onclick="changeFontSize(2)"><i class="fas fa-plus"></i></button>
+        <span id="floatingFontSize" class="text-xs font-bold">24</span>
+        <button onclick="changeFontSize(-2)"><i class="fas fa-minus"></i></button>
+        <div class="w-px h-6 bg-gray-200"></div>
+        <button onclick="deleteActiveObject()"><i class="fas fa-trash-alt text-red-400"></i></button>
+      </div>
+      <canvas id="fabricCanvas"></canvas>
+    </div>
+
+    <!-- Canvas Floating Controls -->
+    <div class="canvas-controls">
+      <button class="control-btn font-semibold text-sm">Fit</button>
+      <button class="control-btn font-semibold text-sm">Fill</button>
+      <div class="w-px h-4 bg-gray-300"></div>
+      <button class="control-btn" onclick="zoom(-0.1)"><i class="fas fa-minus"></i></button>
+      <span class="text-sm font-bold w-12 text-center" id="zoomLevel">100%</span>
+      <button class="control-btn" onclick="zoom(0.1)"><i class="fas fa-plus"></i></button>
+      <div class="w-px h-4 bg-gray-300"></div>
+      <button class="control-btn"><i class="fas fa-expand"></i></button>
+    </div>
+  </div>
+
+  <!-- Right Properties Panel -->
+  <div class="properties-panel">
+    <!-- Background / Basic -->
+    <div class="prop-section">
+      <div class="prop-title">Document Colors <i class="fas fa-chevron-down cursor-pointer text-gray-400"></i></div>
+      <div class="flex flex-wrap gap-2">
+        <div class="color-swatch border-2 border-purple-500" style="background-color: #ffffff;"></div>
+        <div class="color-swatch" style="background-color: #1e293b;"></div>
+        <div class="color-swatch" style="background-color: #f59e0b;"></div>
+        <div class="color-swatch" style="background-color: #ec4899;"></div>
+        <div class="color-swatch" style="background-color: #3b82f6;"></div>
+        <div class="color-swatch flex items-center justify-center bg-gray-50" onclick="document.getElementById('mainColorPicker').click()">
+          <img width="20" height="20" src="https://img.icons8.com/nolan/64/color-wheel.png" alt="wheel" />
+          <input type="color" id="mainColorPicker" class="hidden" oninput="applyCustomColor(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Effects Section -->
+    <div class="prop-section">
+      <div class="prop-title">Effects</div>
+      <div class="space-y-4">
+        <!-- Blur -->
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-gray-600">Blur background</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="blurToggle" class="sr-only peer">
+            <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+          </label>
+        </div>
+        <div id="blurControl" class="hidden">
+          <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+            <span>Blur amount</span>
+            <span id="blurValue">0.1</span>
+          </div>
+          <input type="range" id="blurRange" min="0" max="1" step="0.05" value="0.1" class="w-full accent-purple-600">
+        </div>
+
+        <!-- Shadow -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-gray-600">Add Shadow</span>
+            <span class="text-[10px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded font-bold">Beta</span>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="shadowToggle" class="sr-only peer">
+            <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+          </label>
+        </div>
+
+        <!-- Opacity -->
+        <div>
+          <div class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+            <span>Opacity</span>
+            <span id="opacityValue">100%</span>
+          </div>
+          <input type="range" id="opacityRange" min="0" max="100" value="100" class="w-full accent-purple-600">
+        </div>
+      </div>
+    </div>
+
+    <!-- Effects Toolbar -->
+    <div class="prop-section">
+      <div class="prop-title">Action</div>
+      <div class="flex gap-2 mb-3">
+        <button
+          class="flex-1 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-semibold hover:bg-gray-200 transition"><i
+            class="fas fa-clone mr-1"></i> Duplicate</button>
+        <button
+          class="flex-1 py-2 rounded-lg bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100 transition"><i
+            class="fas fa-trash-alt mr-1"></i> Delete</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="alignObject('left')"
+          class="flex-1 py-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 text-sm hover:bg-purple-50 hover:text-purple-600 transition"><i
+            class="fas fa-align-left"></i></button>
+        <button onclick="alignObject('center')"
+          class="flex-1 py-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 text-sm hover:bg-purple-50 hover:text-purple-600 transition"><i
+            class="fas fa-align-center"></i></button>
+        <button onclick="alignObject('right')"
+          class="flex-1 py-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 text-sm hover:bg-purple-50 hover:text-purple-600 transition"><i
+            class="fas fa-align-right"></i></button>
+      </div>
+    </div>
+
+    <!-- Image Filters -->
+    <div class="prop-section">
+      <div class="prop-title">Styles & Adjustments</div>
+      <div class="space-y-3">
+        <button
+          class="w-full flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-purple-400 transition group cursor-pointer">
+          <div class="flex items-center gap-3 text-sm font-semibold text-gray-700 group-hover:text-purple-600">
+            <div class="bg-gray-100 w-8 h-8 rounded shrink-0 flex items-center justify-center group-hover:bg-purple-50">
+              <i class="fas fa-adjust"></i>
+            </div>
+            Image Adjustments
+          </div>
+          <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+        </button>
+
+        <button
+          class="w-full flex items-center justify-between p-3 rounded-xl border border-transparent bg-gradient-to-r from-purple-50 to-pink-50 hover:from-purple-100 hover:to-pink-100 transition group cursor-pointer">
+          <div class="flex items-center gap-3 text-sm font-bold text-gray-900 group-hover:text-purple-700">
+            <div class="bg-white w-8 h-8 rounded shrink-0 flex items-center justify-center text-purple-600 shadow-sm">
+              <i class="fas fa-magic"></i>
+            </div>
+            AI Enhancements
+          </div>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Context Menu -->
+  <div id="contextMenu" class="context-menu">
+    <div class="context-menu-item" onclick="copyObject()">
+      <div class="flex items-center gap-3"><i class="fas fa-copy"></i> Copy</div>
+      <span class="context-menu-shortcut">Ctrl+C</span>
+    </div>
+    <div class="context-menu-item" onclick="pasteObject()">
+      <div class="flex items-center gap-3"><i class="fas fa-paste"></i> Paste</div>
+      <span class="context-menu-shortcut">Ctrl+V</span>
+    </div>
+    <div class="context-menu-item" onclick="duplicateActiveObject()">
+      <div class="flex items-center gap-3"><i class="fas fa-clone"></i> Duplicate</div>
+      <span class="context-menu-shortcut">Ctrl+D</span>
+    </div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item" onclick="bringToFront()">
+      <div class="flex items-center gap-3"><i class="fas fa-angle-double-up"></i> Bring to Front</div>
+    </div>
+    <div class="context-menu-item" onclick="sendToBack()">
+      <div class="flex items-center gap-3"><i class="fas fa-angle-double-down"></i> Send to Back</div>
+    </div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item text-red-500" onclick="removeBackground()">
+      <div class="flex items-center gap-3"><i class="fas fa-image"></i> Delete Background</div>
+    </div>
+    <div class="context-menu-item text-red-500 hover:bg-red-50" onclick="deleteActiveObject()">
+      <div class="flex items-center gap-3"><i class="fas fa-trash"></i> Delete</div>
+      <span class="context-menu-shortcut">DEL</span>
+    </div>
+  </div>
+
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    let currentZoom = 1;
+    let canvas = null;
+    let historyStack = [];
+    let redoStack = [];
+    let isHistoryStep = false;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Initialize Fabric.js Canvas
+      canvas = new fabric.Canvas("fabricCanvas", {
+        height: 562,
+        width: 450,
+        backgroundColor: "#ffffff",
+        preserveObjectStacking: true,
+      });
+
+      // Match user's "first pic" handle style
+      fabric.Object.prototype.set({
+        transparentCorners: false,
+        cornerColor: '#8b3dff',
+        cornerStyle: 'circle',
+        cornerSize: 12,
+        borderColor: '#8b3dff',
+        borderDashArray: [4, 4],
+        padding: 5
+      });
+
+
+      canvas.on("object:modified", saveHistory);
+      canvas.on("object:added", saveHistory);
+
+      // --- Context Menu Handler ---
+      const ctxMenu = document.getElementById('contextMenu');
+      const canvasArea = document.getElementById('canvasArea');
+      const floatingToolbar = document.getElementById('floatingTextToolbar');
+
+      canvasArea.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const activeObj = canvas.getActiveObject();
+
+        // Show menu at mouse coordinates
+        ctxMenu.style.display = 'block';
+        ctxMenu.style.left = `${e.pageX}px`;
+        ctxMenu.style.top = `${e.pageY}px`;
+      });
+
+      // Show floating toolbar on selection
+      canvas.on('selection:created', (e) => handleSelection(e));
+      canvas.on('selection:updated', (e) => handleSelection(e));
+      canvas.on('selection:cleared', () => {
+        floatingToolbar.style.display = 'none';
+      });
+
+      function handleSelection(e) {
+        const obj = canvas.getActiveObject();
+        if (obj && (obj.type === 'i-text' || obj.type === 'textbox')) {
+          floatingToolbar.style.display = 'flex';
+          document.getElementById('floatingFontSize').innerText = Math.round(obj.fontSize);
+        } else {
+          floatingToolbar.style.display = 'none';
+        }
+      }
+
+      // Quick Add Text on Double Click
+      canvas.on('mouse:dblclick', (options) => {
+        if (!options.target) {
+          const pointer = canvas.getPointer(options.e);
+          const newText = new fabric.IText("Double click to edit text", {
+            left: pointer.x,
+            top: pointer.y,
+            fontSize: 24,
+            fontFamily: 'Inter',
+            fill: '#000000',
+            originX: 'center',
+            originY: 'center'
+          });
+          canvas.add(newText);
+          canvas.setActiveObject(newText);
+          newText.enterEditing();
+          canvas.renderAll();
+          saveHistory();
+        }
+      });
+
+      // Hide menu on click away
+      document.addEventListener('click', () => {
+        ctxMenu.style.display = 'none';
+      });
+
+      // ZOOM functionality natively mapped to scroll wheel
+      canvas.on("mouse:wheel", (opt) => {
+        let zoomVal = canvas.getZoom();
+        zoomVal *= 0.999 ** opt.e.deltaY;
+        zoomVal = Math.min(Math.max(0.5, zoomVal), 3);
+        canvas.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoomVal);
+        opt.e.preventDefault();
+        opt.e.stopPropagation();
+      });
+
+      // SNAP TO GRID logic map
+      canvas.on("object:moving", (e) => {
+        e.target.set({
+          left: Math.round(e.target.left / 10) * 10,
+          top: Math.round(e.target.top / 10) * 10,
+        });
+      });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const templateTitleParam = urlParams.get('template');
+
+      if (templateTitleParam) {
+        document.getElementById('editor-title').innerText = templateTitleParam;
+        document.title = `Editing: ${templateTitleParam} | Graphic Studio`;
+
+        let foundTemplate = null;
+        for (const [key, collection] of Object.entries(templates)) {
+          const match = collection.find(t => t.title === templateTitleParam);
+          if (match) {
+            foundTemplate = match;
+            break;
+          }
+        }
+
+        const canvasElem = document.getElementById('canvas-container');
+        if (foundTemplate) {
+          if (foundTemplate.editable === 'circle') {
+            // Apply Circular Mask for "first pic" premium style
+            canvas.setDimensions({ width: 500, height: 500 });
+            canvasElem.style.width = '500px';
+            canvasElem.style.height = '500px';
+
+            fabric.Image.fromURL(foundTemplate.img, (img) => {
+              img.scaleToWidth(500);
+              const clipPath = new fabric.Circle({
+                radius: 240,
+                left: 250,
+                top: 250,
+                originX: 'center',
+                originY: 'center',
+                absolutePositioned: true // Important for absolute canvas positioning
+              });
+
+              img.set({
+                clipPath: clipPath,
+                left: 0,
+                top: 0,
+                originX: 'left',
+                originY: 'top',
+                selectable: false // Background shouldn't be selectable in "circle" mode
+              });
+              canvas.backgroundColor = '#f3f4f6';
+              canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas));
+              addEditableTextLayers(foundTemplate.title, foundTemplate);
+              setTimeout(fitToScreen, 100);
+            }, { crossOrigin: 'anonymous' });
+          }
+          else if (foundTemplate.img.endsWith('.mp4')) {
+            // Support Video Backgrounds in Editor
+            const videoEl = document.createElement('video');
+            videoEl.src = foundTemplate.img;
+            videoEl.muted = true;
+            videoEl.loop = true;
+            videoEl.autoplay = true;
+            videoEl.playsInline = true;
+
+            videoEl.onloadeddata = () => {
+              const fabricVideo = new fabric.Image(videoEl, {
+                left: 0,
+                top: 0,
+                originX: 'left',
+                originY: 'top',
+                objectCaching: false
+              });
+
+              // Scale video to fit canvas width
+              const scale = canvas.width / videoEl.videoWidth;
+              const newHeight = videoEl.videoHeight * scale;
+              canvas.setDimensions({ width: 450, height: newHeight });
+              canvasElem.style.height = newHeight + 'px';
+              fabricVideo.scale(scale);
+
+              canvas.setBackgroundImage(fabricVideo, canvas.renderAll.bind(canvas));
+
+              // Continuous rendering for video
+              fabric.util.requestAnimFrame(function render() {
+                canvas.renderAll();
+                fabric.util.requestAnimFrame(render);
+              });
+
+              addEditableTextLayers(foundTemplate.title, foundTemplate);
+            };
+
+            videoEl.load();
+            videoEl.play();
+          } else {
+            // Set background to selected template
+            fabric.Image.fromURL(foundTemplate.img, (img) => {
+              // Scale image to fit the canvas width
+              const scale = canvas.width / img.width;
+              const newHeight = img.height * scale;
+
+              // Set canvas dimensions dynamically so no broad white borders appear
+              canvas.setDimensions({ width: 450, height: newHeight });
+              if (canvasElem) canvasElem.style.height = newHeight + 'px';
+
+              img.set({
+                scaleX: scale,
+                scaleY: scale,
+                originX: 'left',
+                originY: 'top'
+              });
+              canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas));
+              addEditableTextLayers(foundTemplate.title, foundTemplate);
+              setTimeout(fitToScreen, 100);
+            }, { crossOrigin: 'anonymous' });
+          }
+
+
+          // Dynamically populate matching category templates in the Templates tab
+          const grid = document.getElementById('templatesAssetGrid');
+          if (grid) {
+            grid.innerHTML = '';
+            let relatedTemplates = [];
+
+            // Gather all templates of the same category
+            for (const [key, collection] of Object.entries(templates)) {
+              if (key === 'all') continue;
+              collection.forEach(t => {
+                if (t.category === foundTemplate.category && !t.img.endsWith('.mp4')) {
+                  if (!relatedTemplates.find(r => r.img === t.img)) {
+                    relatedTemplates.push(t);
+                  }
+                }
+              });
+            }
+
+            // Fallback if no matching category items found
+            if (relatedTemplates.length === 0 && templates.all) {
+              relatedTemplates = templates.all.filter(t => !t.img.endsWith('.mp4')).slice(0, 4);
+            }
+
+            relatedTemplates.forEach(t => {
+              const card = document.createElement('div');
+              card.className = 'asset-card group';
+              card.onclick = () => {
+                // Clear existing objects and background
+                canvas.clear();
+                canvas.backgroundColor = "#ffffff";
+                
+                fabric.Image.fromURL(t.img, (img) => {
+                  if (!img) {
+                    console.error("Failed to load image:", t.img);
+                    return;
+                  }
+                  const scale = 450 / img.width;
+                  const newHeight = img.height * scale;
+                  canvas.setDimensions({ width: 450, height: newHeight });
+                  const canvasElem = document.getElementById('canvas-container');
+                  if (canvasElem) canvasElem.style.height = newHeight + 'px';
+                  
+                  img.set({ 
+                    scaleX: scale, 
+                    scaleY: scale, 
+                    originX: 'left', 
+                    originY: 'top',
+                    selectable: false,
+                    evented: false
+                  });
+
+                  canvas.setBackgroundImage(img, () => {
+                    canvas.renderAll();
+                    setTimeout(fitToScreen, 100);
+                  });
+
+                  // ADD EDITABLE TEXT LAYERS ON TOP
+                  addEditableTextLayers(t.title, t);
+
+                  // Update title concepts
+                  const titleElem = document.getElementById('editor-title');
+                  if (titleElem) titleElem.innerText = t.title;
+                  document.title = `Editing: ${t.title} | Graphic Studio`;
+                  
+                  canvas.renderAll();
+                  saveHistory();
+                }, { crossOrigin: 'anonymous' });
+              };
+              card.innerHTML = `
+                <img src="${t.img}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span class="text-white text-xs font-bold border border-white px-3 py-1 rounded-full">Apply</span>
+                </div>
+              `;
+              grid.appendChild(card);
+            });
+          }
+        } else {
+          canvas.backgroundColor = "#f3f4f6";
+          canvas.renderAll();
+        }
+      } else {
+        canvas.backgroundColor = "#f3f4f6";
+        canvas.renderAll();
+
+        // Populate default templates if none specified
+        const grid = document.getElementById('templatesAssetGrid');
+        if (grid && templates && templates.all) {
+          grid.innerHTML = '';
+          const defaults = templates.all.filter(t => !t.img.endsWith('.mp4')).slice(0, 12);
+          defaults.forEach(t => {
+            const card = document.createElement('div');
+            card.className = 'asset-card group';
+            card.onclick = () => {
+              // Clear existing objects and background
+              canvas.clear();
+              canvas.backgroundColor = "#ffffff";
+
+              fabric.Image.fromURL(t.img, (img) => {
+                if (!img) {
+                  console.error("Failed to load image:", t.img);
+                  return;
+                }
+                const scale = 450 / img.width;
+                const newHeight = img.height * scale;
+                canvas.setDimensions({ width: 450, height: newHeight });
+                const canvasElem = document.getElementById('canvas-container');
+                if (canvasElem) canvasElem.style.height = newHeight + 'px';
+
+                img.set({ 
+                  scaleX: scale, 
+                  scaleY: scale, 
+                  originX: 'left', 
+                  originY: 'top',
+                  selectable: false,
+                  evented: false
+                });
+
+                canvas.setBackgroundImage(img, () => {
+                  canvas.renderAll();
+                  setTimeout(fitToScreen, 100);
+                });
+
+                // ADD EDITABLE TEXT LAYERS ON TOP
+                addEditableTextLayers(t.title, t);
+
+                // Update title concepts
+                const titleElem = document.getElementById('editor-title');
+                if (titleElem) titleElem.innerText = t.title;
+                document.title = `Editing: ${t.title} | Graphic Studio`;
+
+                canvas.renderAll();
+                saveHistory();
+              }, { crossOrigin: 'anonymous' });
+            };
+            card.innerHTML = `
+                <img src="${t.img}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span class="text-white text-xs font-bold border border-white px-3 py-1 rounded-full">Apply</span>
+                </div>
+              `;
+            grid.appendChild(card);
+          });
+        }
+      }
+
+      // --- Handle image uploaded from Image Studio or previous page ---
+      const uploadedImgData = sessionStorage.getItem('uploadedImage');
+      const editMode = sessionStorage.getItem('editMode');
+      if (uploadedImgData) {
+        fabric.Image.fromURL(uploadedImgData, (img) => {
+          if (!img) return;
+          if (editMode === 'bg') {
+            const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+            img.set({
+              scaleX: scale,
+              scaleY: scale,
+              originX: 'center',
+              originY: 'center',
+              left: canvas.width / 2,
+              top: canvas.height / 2,
+              selectable: false
+            });
+            canvas.setBackgroundImage(img, () => {
+              canvas.renderAll();
+              setTimeout(fitToScreen, 100);
+            });
+            
+            const toast = document.createElement('div');
+            toast.innerHTML = '<div class="fixed top-20 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-2xl z-[1000] flex items-center gap-3 font-bold animate-bounce"><i class="fas fa-magic text-purple-400"></i> AI Removing Background...</div>';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+          } else {
+            img.scaleToWidth(300);
+            canvas.add(img);
+            canvas.centerObject(img);
+            canvas.setActiveObject(img);
+            canvas.renderAll();
+            saveHistory();
+          }
+          
+          const grid = document.getElementById('uploadsAssetGrid');
+          if (grid) {
+            const div = document.createElement('div');
+            div.className = 'asset-card';
+            div.innerHTML = `<img src="${uploadedImgData}" class="w-full h-full object-cover">`;
+            div.onclick = () => addImageToCanvas(uploadedImgData);
+            grid.prepend(div);
+          }
+        }, { crossOrigin: 'anonymous' });
+        
+        sessionStorage.removeItem('uploadedImage');
+        sessionStorage.removeItem('editMode');
+      }
+
+      function addImageToCanvas(url) {
+        if (!canvas) return;
+        fabric.Image.fromURL(url, (img) => {
+          img.scaleToWidth(250);
+          canvas.add(img);
+          canvas.centerObject(img);
+          canvas.setActiveObject(img);
+          canvas.renderAll();
+          saveHistory();
+        }, { crossOrigin: 'anonymous' });
+      }
+      window.addImageToCanvas = addImageToCanvas;
+
+
+      // -- Tool Bindings --
+
+      // Export PNG button
+      const exportBtn = document.querySelector('.export-btn');
+      if (exportBtn) {
+        exportBtn.onclick = () => {
+          const url = canvas.toDataURL({ format: "png", quality: 1 });
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "graphic_studio_template.png";
+          link.click();
+        };
+      }
+
+      // Advanced Text Styles
+      renderAdvancedTextStyles();
+
+      // Elements Panel Shape Bindings
+      const squareBtn = document.querySelector('#panel-Elements .grid div:nth-child(1)');
+      const circleBtn = document.querySelector('#panel-Elements .grid div:nth-child(2)');
+
+      if (squareBtn) squareBtn.onclick = addRect;
+      if (circleBtn) circleBtn.onclick = addCircle;
+
+      // Undo/Redo Toolbar Bindings
+      const undoBtn = document.querySelector('.toolbar-btn i.fa-undo').parentElement;
+      const redoBtn = document.querySelector('.toolbar-btn i.fa-redo').parentElement;
+
+      if (undoBtn) undoBtn.onclick = undo;
+      if (redoBtn) redoBtn.onclick = redo;
+
+      // Basic Property bindings (Colors and Trash)
+      setupPropertyBindings();
+    });
+
+    const TEXT_STYLES = [
+      {
+        id: "style1",
+        name: "Bold Title",
+        style: {
+          fontSize: 48,
+          fontWeight: "bold",
+          fill: "#000",
+        },
+      },
+      {
+        id: "style2",
+        name: "Minimal Subtitle",
+        style: {
+          fontSize: 24,
+          fontWeight: "normal",
+          fill: "#555",
+          opacity: 0.9
+        },
+      },
+      {
+        id: "style3",
+        name: "Outline Text",
+        style: {
+          fontSize: 40,
+          stroke: "#000",
+          strokeWidth: 2,
+          fill: "white",
+        },
+      },
+      {
+        id: "style4",
+        name: "Shadow Text",
+        style: {
+          fontSize: 42,
+          fill: "#000",
+          shadow: {
+            color: "rgba(0,0,0,0.4)",
+            blur: 10,
+            offsetX: 5,
+            offsetY: 5,
+          },
+        },
+      },
+      {
+        id: "style5",
+        name: "Glow Text",
+        style: {
+          fontSize: 44,
+          fill: "#ffffff",
+          shadow: {
+            color: "#00d4ff",
+            blur: 20,
+          },
+        },
+      }
+    ];
+
+    function renderAdvancedTextStyles() {
+      const container = document.querySelector('#panel-Text .space-y-2');
+      if (!container) return;
+
+      const spacer = document.createElement('div');
+      spacer.className = "text-sm font-bold text-gray-900 mt-6 mb-3 px-1";
+      spacer.innerText = "Default Styles";
+      container.appendChild(spacer);
+
+      const advancedGrid = document.createElement('div');
+      advancedGrid.className = "grid grid-cols-2 gap-3 pb-6";
+
+      TEXT_STYLES.forEach(ts => {
+        const btn = document.createElement('button');
+        btn.className = "bg-white border border-gray-200 hover:border-purple-400 hover:bg-purple-50 rounded-xl p-4 text-center shadow-sm transition-all group flex flex-col items-center justify-center min-h-[80px]";
+
+        let visualStyle = `font-size: 15px; `;
+        if (ts.style.fontWeight) visualStyle += `font-weight: ${ts.style.fontWeight}; `;
+        if (ts.style.fill && typeof ts.style.fill === 'string') visualStyle += `color: ${ts.style.fill}; `;
+        if (ts.style.stroke) visualStyle += `-webkit-text-stroke: 1px ${ts.style.stroke}; `;
+        if (ts.style.shadow && ts.name === 'Shadow Text') visualStyle += `text-shadow: 2px 2px 4px ${ts.style.shadow.color}; `;
+        if (ts.style.shadow && ts.name === 'Glow Text') visualStyle += `text-shadow: 0 0 8px ${ts.style.shadow.color}; background: #1f2937; padding: 2px 8px; border-radius: 4px; `;
+
+        btn.innerHTML = `<div style="${visualStyle}" class="leading-tight">${ts.name}</div>`;
+        btn.onclick = () => {
+          const activeObj = canvas.getActiveObject();
+          // Support both standard i-text and textbox if implemented
+          if (activeObj && (activeObj.type === 'i-text' || activeObj.type === 'textbox')) {
+            applyTextStyle(canvas, activeObj, ts.style);
+          } else {
+            addAdvancedText(ts);
+          }
+        };
+        advancedGrid.appendChild(btn);
+      });
+
+      container.parentElement.appendChild(advancedGrid);
+    }
+
+    function applyTextStyle(workspaceCanvas, selectedObject, style) {
+      if (!selectedObject || (selectedObject.type !== "i-text" && selectedObject.type !== "textbox")) return;
+
+      Object.keys(style).forEach((key) => {
+        // Handle shadow object translation properly
+        if (key === 'shadow') {
+          selectedObject.set(key, new fabric.Shadow(style[key]));
+        } else {
+          selectedObject.set(key, style[key]);
+        }
+      });
+
+      isHistoryStep = true;
+      selectedObject.setCoords();
+      workspaceCanvas.renderAll();
+      saveHistory(); // Save our new text look to the undo stack
+    }
+
+    function addAdvancedText(preset) {
+      if (!canvas) return;
+
+      let baseStyle = {
+        left: canvas.width / 2,
+        top: canvas.height / 2,
+        originX: 'center',
+        originY: 'center',
+        fontFamily: 'Inter',
+        ...preset.style
+      };
+
+      // Handle Fabric Object Shadows correctly
+      if (preset.style.shadow) {
+        baseStyle.shadow = new fabric.Shadow(preset.style.shadow);
+      }
+
+      const textObj = new fabric.IText(preset.name, baseStyle);
+      canvas.add(textObj);
+      canvas.setActiveObject(textObj);
+      canvas.renderAll();
+    }
+
+    // Fabric JS action: Add Text wrapper
+    function addText(textValue, fontSize = 28, isBold = false) {
+      if (!canvas) return;
+
+      const textObj = new fabric.IText(textValue, {
+        left: canvas.width / 2,
+        top: canvas.height / 2,
+        originX: 'center',
+        originY: 'center',
+        fill: "#000000",
+        fontSize: fontSize,
+        fontWeight: isBold ? 'bold' : 'normal',
+        fontFamily: 'Inter'
+      });
+      canvas.add(textObj);
+      canvas.setActiveObject(textObj);
+      canvas.renderAll();
+    }
+
+    // Fabric JS shapes
+    function addRect() {
+      if (!canvas) return;
+      const rect = new fabric.Rect({
+        left: canvas.width / 2,
+        top: canvas.height / 2,
+        originX: 'center',
+        originY: 'center',
+        width: 150,
+        height: 100,
+        fill: "skyblue",
+      });
+      canvas.add(rect);
+      canvas.setActiveObject(rect);
+      canvas.renderAll();
+    }
+
+    function addCircle() {
+      if (!canvas) return;
+      const circle = new fabric.Circle({
+        left: canvas.width / 2,
+        top: canvas.height / 2,
+        originX: 'center',
+        originY: 'center',
+        radius: 60,
+        fill: "lightgreen",
+      });
+      canvas.add(circle);
+      canvas.setActiveObject(circle);
+      canvas.renderAll();
+    }
+
+    // Alignment Logic
+    function alignObject(type) {
+      if (!canvas) return;
+      const obj = canvas.getActiveObject();
+      if (!obj) return;
+
+      if (type === "left") obj.set({ left: obj.width / 2 }); // because origin is center
+      if (type === "center") obj.centerH();
+      if (type === "right") obj.set({ left: canvas.width - (obj.width / 2) }); // because origin is center
+
+      isHistoryStep = true;
+      obj.setCoords();
+      canvas.renderAll();
+      saveHistory();
+    }
+
+    function deleteActiveObject() {
+      if (!canvas) return;
+      const obj = canvas.getActiveObject();
+      if (obj) {
+        canvas.remove(obj);
+        saveHistory();
+      }
+    }
+
+    // History Logic
+    function saveHistory() {
+      if (isHistoryStep || !canvas) return;
+      historyStack.push(JSON.stringify(canvas));
+      redoStack = []; // clear redo on new action
+    }
+
+    function undo() {
+      if (historyStack.length === 0) return;
+      isHistoryStep = true;
+      redoStack.push(JSON.stringify(canvas));
+      const last = historyStack.pop();
+      canvas.loadFromJSON(last, () => {
+        canvas.renderAll();
+        isHistoryStep = false;
+      });
+    }
+
+    function redo() {
+      if (redoStack.length === 0) return;
+      isHistoryStep = true;
+      historyStack.push(JSON.stringify(canvas));
+      const next = redoStack.pop();
+      canvas.loadFromJSON(next, () => {
+        canvas.renderAll();
+        isHistoryStep = false;
+      });
+    }
+
+    function setupPropertyBindings() {
+      // Swatches change active object text color or background
+      document.querySelectorAll('.color-swatch').forEach(swatch => {
+        swatch.addEventListener('click', (e) => {
+          let bgColor = swatch.style.backgroundColor;
+          if (!bgColor) bgColor = '#ffffff';
+
+          const obj = canvas.getActiveObject();
+          if (obj && (obj.type === 'i-text' || obj.type === 'textbox')) {
+            obj.set("fill", bgColor);
+            canvas.renderAll();
+          } else {
+            // No object selected or not text -> Change background
+            canvas.setBackgroundColor(bgColor, canvas.renderAll.bind(canvas));
+            // remove bg image
+            canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
+          }
+          saveHistory();
+        });
+      });
+
+      window.applyCustomColor = (color) => {
+        const obj = canvas.getActiveObject();
+        if (obj && (obj.type === 'i-text' || obj.type === 'textbox')) {
+          obj.set("fill", color);
+          canvas.renderAll();
+        } else {
+          canvas.setBackgroundColor(color, canvas.renderAll.bind(canvas));
+          canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
+        }
+        saveHistory();
+      };
+
+      // Blur Toggle Logic
+      const blurToggle = document.getElementById('blurToggle');
+      const blurControl = document.getElementById('blurControl');
+      const blurRange = document.getElementById('blurRange');
+      
+      blurToggle.addEventListener('change', (e) => {
+        const obj = canvas.getActiveObject();
+        if (!obj || obj.type !== 'image') return;
+        
+        if (e.target.checked) {
+          blurControl.classList.remove('hidden');
+          applyBlur(obj, blurRange.value);
+        } else {
+          blurControl.classList.add('hidden');
+          removeBlur(obj);
+        }
+      });
+
+      blurRange.addEventListener('input', (e) => {
+        const obj = canvas.getActiveObject();
+        if (!obj || obj.type !== 'image') return;
+        document.getElementById('blurValue').innerText = e.target.value;
+        applyBlur(obj, e.target.value);
+      });
+
+      function applyBlur(imgObj, value) {
+        imgObj.filters = [new fabric.Image.filters.Blur({
+          blur: parseFloat(value)
+        })];
+        imgObj.applyFilters();
+        canvas.renderAll();
+      }
+
+      function removeBlur(imgObj) {
+        imgObj.filters = [];
+        imgObj.applyFilters();
+        canvas.renderAll();
+      }
+
+      // Shadow Toggle Logic
+      const shadowToggle = document.getElementById('shadowToggle');
+      shadowToggle.addEventListener('change', (e) => {
+        const obj = canvas.getActiveObject();
+        if (!obj) return;
+        
+        if (e.target.checked) {
+          obj.set('shadow', new fabric.Shadow({
+            color: 'rgba(0,0,0,0.5)',
+            blur: 15,
+            offsetX: 10,
+            offsetY: 10
+          }));
+        } else {
+          obj.set('shadow', null);
+        }
+        canvas.renderAll();
+        saveHistory();
+      });
+
+      // Opacity Logic
+      const opacityRange = document.getElementById('opacityRange');
+      opacityRange.addEventListener('input', (e) => {
+        const obj = canvas.getActiveObject();
+        if (!obj) return;
+        
+        const val = parseInt(e.target.value);
+        document.getElementById('opacityValue').innerText = val + '%';
+        obj.set('opacity', val / 100);
+        canvas.renderAll();
+      });
+      opacityRange.addEventListener('change', saveHistory);
+
+      // Delete action
+      const deleteBtn = document.querySelector('button.bg-red-50');
+      if (deleteBtn) {
+        deleteBtn.onclick = () => {
+          const obj = canvas.getActiveObject();
+          if (obj) {
+            canvas.remove(obj);
+          }
+        }
+      }
+
+      // Duplicate action
+      const duplicateBtn = document.querySelector('button.bg-gray-100.text-gray-700');
+      if (duplicateBtn) {
+        duplicateBtn.onclick = () => {
+          const obj = canvas.getActiveObject();
+          if (obj && obj.type === 'i-text') {
+            addText(obj.text, obj.fontSize, obj.fontWeight === 'bold');
+          }
+        }
+      }
+    }
+
+    // Mock functionality for left sidebar toggling
+    function switchTab(element, title) {
+      document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+      document.getElementById('panelTitle').innerText = title;
+
+      // Handle Search Input display
+      const searchBox = document.getElementById('panelSearch');
+      if (searchBox) {
+        if (title === 'Templates' || title === 'Elements' || title === 'Photos') {
+          searchBox.parentElement.style.display = 'block';
+          searchBox.placeholder = `Search ${title.toLowerCase()}...`;
+        } else {
+          searchBox.parentElement.style.display = 'none';
+        }
+      }
+
+      // Hide all panels
+      document.querySelectorAll('.panel-content').forEach(el => {
+        el.classList.remove('block');
+        el.classList.add('hidden');
+      });
+
+      // Show target panel
+      const targetPanel = document.getElementById('panel-' + title);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+        targetPanel.classList.add('block');
+      } else {
+        const otherPanel = document.getElementById('panel-Other');
+        if (otherPanel) {
+          otherPanel.classList.remove('hidden');
+          otherPanel.classList.add('block');
+        }
+      }
+    }
+
+    function addAssetToCanvas(url) {
+      if (!canvas) return;
+
+      fabric.Image.fromURL(url, function (img) {
+        // Scale down if too large
+        if (img.width > 300) {
+          img.scaleToWidth(250);
+        }
+
+        img.set({
+          left: canvas.width / 2,
+          top: canvas.height / 2,
+          originX: 'center',
+          originY: 'center',
+          transparentCorners: false,
+          cornerColor: '#8b3dff',
+          cornerStyle: 'circle',
+          cornerSize: 12,
+          borderColor: '#8b3dff',
+          padding: 5
+        });
+
+        canvas.add(img);
+        canvas.setActiveObject(img);
+        canvas.requestRenderAll();
+        saveHistory();
+      }, { crossOrigin: 'anonymous' });
+    }
+
+    // Zoom functionality
+    // Zoom functionality
+    function zoom(step) {
+      currentZoom += step;
+      updateZoom();
+    }
+
+    function updateZoom() {
+      if (currentZoom < 0.1) currentZoom = 0.1;
+      if (currentZoom > 5) currentZoom = 5;
+      const container = document.getElementById('canvas-container');
+      if (container) {
+        container.style.transform = `scale(${currentZoom})`;
+      }
+      const zoomText = document.getElementById('zoomLevel');
+      if (zoomText) {
+        zoomText.innerText = `${Math.round(currentZoom * 100)}%`;
+      }
+    }
+
+    function fitToScreen() {
+      const wrapper = document.getElementById('canvasArea');
+      const container = document.getElementById('canvas-container');
+      if (!wrapper || !container) return;
+
+      const padding = 80;
+      const availableWidth = wrapper.clientWidth - padding;
+      const availableHeight = wrapper.clientHeight - padding;
+
+      const scaleX = availableWidth / container.clientWidth;
+      const scaleY = availableHeight / container.clientHeight;
+
+      currentZoom = Math.min(scaleX, scaleY);
+      // Ensure zoom is at least 20% and at most 120%
+      if (currentZoom < 0.2) currentZoom = 0.2;
+      if (currentZoom > 1.2) currentZoom = 1.2;
+      updateZoom();
+    }
+
+    function zoomToFill() {
+      const wrapper = document.getElementById('canvasArea');
+      const container = document.getElementById('canvas-container');
+      if (!wrapper || !container) return;
+
+      const scaleX = wrapper.clientWidth / container.clientWidth;
+      const scaleY = wrapper.clientHeight / container.clientHeight;
+
+      currentZoom = Math.max(scaleX, scaleY);
+      updateZoom();
+    }
+
+    function handleFileUpload(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const imageUrl = e.target.result;
+          const grid = document.getElementById('uploadsAssetGrid');
+          if (grid) {
+            const card = document.createElement('div');
+            card.className = 'asset-card group';
+            card.onclick = () => window.addImageToCanvas(imageUrl);
+            card.innerHTML = `
+              <img src="${imageUrl}" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span class="text-white text-xs font-bold border border-white px-3 py-1 rounded-full">Add</span>
+              </div>
+            `;
+            grid.prepend(card);
+          }
+          if (window.addImageToCanvas) window.addImageToCanvas(imageUrl);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function addEditableTextLayers(templateTitle, foundTemplate = null) {
+      if (!canvas) return;
+
+      // If we have specific layers in the template object, use them
+      if (foundTemplate && foundTemplate.layers) {
+        foundTemplate.layers.forEach(layer => {
+          const isHandwritten = layer.class && layer.class.includes('handwritten');
+
+          // Parse rotation from style string
+          const rotateMatch = layer.style?.match(/rotate\((-?\d+)deg\)/);
+          const angle = rotateMatch ? parseInt(rotateMatch[1]) : 0;
+          const fontSize = parseInt(layer.style?.match(/font-size:\s*(\d+)px/)?.[1]) || 40;
+
+          const posStyle = extractStylePositions(layer.style);
+
+          const textObj = new fabric.IText(layer.text, {
+            left: posStyle.left !== undefined ? posStyle.left : canvas.width / 2,
+            top: posStyle.top !== undefined ? posStyle.top : canvas.height / 2,
+            originX: posStyle.originX,
+            originY: posStyle.originY,
+            fontSize: fontSize,
+            fontFamily: isHandwritten ? 'Reenie Beanie' : 'Inter',
+            fontWeight: isHandwritten ? 'normal' : 'bold',
+            fill: '#000000',
+            angle: angle
+          });
+          canvas.add(textObj);
+        });
+
+        // Trigger double-render to fix font loading issues in Fabric.js
+        setTimeout(() => {
+          canvas.renderAll();
+        }, 500);
+
+        canvas.renderAll();
+        return;
+      }
+
+
+      const titleText = new fabric.IText(templateTitle.toUpperCase(), {
+        left: canvas.width / 2,
+        top: canvas.height * 0.45, // Moved down to avoid overlapping UI headers
+        originX: 'center',
+        originY: 'center',
+        fontSize: 32,
+        fontFamily: 'Inter',
+        fontWeight: '900',
+        fill: '#1a1a1a',
+        backgroundColor: 'rgba(255,255,255,0.7)',
+        padding: 10,
+        rx: 10, ry: 10
+      });
+      canvas.add(titleText);
+      canvas.centerObjectH(titleText);
+      canvas.renderAll();
+      saveHistory();
+    }
+
+    function extractStylePositions(styleStr) {
+      if (!styleStr) return { originX: 'center', originY: 'center' };
+      const styles = { originX: 'left', originY: 'top' };
+
+      // Handle Percentage %
+      const topPct = styleStr.match(/top:\s*(-?\d+)%/);
+      const leftPct = styleStr.match(/left:\s*(-?\d+)%/);
+      const bottomPct = styleStr.match(/bottom:\s*(-?\d+)%/);
+      const rightPct = styleStr.match(/right:\s*(-?\d+)%/);
+
+      // Handle Pixels px
+      const topPx = styleStr.match(/top:\s*(-?\d+)px/);
+      const leftPx = styleStr.match(/left:\s*(-?\d+)px/);
+      const bottomPx = styleStr.match(/bottom:\s*(-?\d+)px/);
+      const rightPx = styleStr.match(/right:\s*(-?\d+)px/);
+
+      if (topPct) {
+        styles.top = (parseInt(topPct[1]) / 100) * canvas.height;
+      } else if (topPx) {
+        styles.top = parseInt(topPx[1]);
+      }
+
+      if (leftPct) {
+        styles.left = (parseInt(leftPct[1]) / 100) * canvas.width;
+      } else if (leftPx) {
+        styles.left = parseInt(leftPx[1]);
+      }
+
+      if (bottomPct) {
+        styles.top = canvas.height - ((parseInt(bottomPct[1]) / 100) * canvas.height);
+        styles.originY = 'bottom';
+      } else if (bottomPx) {
+        styles.top = canvas.height - parseInt(bottomPx[1]);
+        styles.originY = 'bottom';
+      }
+
+      if (rightPct) {
+        styles.left = canvas.width - ((parseInt(rightPct[1]) / 100) * canvas.width);
+        styles.originX = 'right';
+      } else if (rightPx) {
+        styles.left = canvas.width - parseInt(rightPx[1]);
+        styles.originX = 'right';
+      }
+
+      return styles;
+    }
+
+
+    // --- Clipboard & Layering Actions for Context Menu ---
+    let clipboard = null;
+
+    function copyObject() {
+      canvas.getActiveObject().clone((cloned) => {
+        clipboard = cloned;
+      });
+    }
+
+    function pasteObject() {
+      if (!clipboard) return;
+      clipboard.clone((clonedObj) => {
+        canvas.discardActiveObject();
+        clonedObj.set({
+          left: clonedObj.left + 10,
+          top: clonedObj.top + 10,
+          evented: true,
+        });
+        if (clonedObj.type === 'activeSelection') {
+          clonedObj.canvas = canvas;
+          clonedObj.forEachObject((obj) => canvas.add(obj));
+          clonedObj.setCoords();
+        } else {
+          canvas.add(clonedObj);
+        }
+        clipboard.top += 10;
+        clipboard.left += 10;
+        canvas.setActiveObject(clonedObj);
+        canvas.requestRenderAll();
+        saveHistory();
+      });
+    }
+
+    function duplicateActiveObject() {
+      const activeObj = canvas.getActiveObject();
+      if (!activeObj) return;
+      activeObj.clone((cloned) => {
+        canvas.discardActiveObject();
+        cloned.set({
+          left: cloned.left + 20,
+          top: cloned.top + 20,
+          evented: true,
+        });
+        canvas.add(cloned);
+        canvas.setActiveObject(cloned);
+        canvas.requestRenderAll();
+        saveHistory();
+      });
+    }
+
+    function bringToFront() {
+      const activeObj = canvas.getActiveObject();
+      if (activeObj) {
+        activeObj.bringToFront();
+        canvas.renderAll();
+        saveHistory();
+      }
+    }
+
+    function sendToBack() {
+      const activeObj = canvas.getActiveObject();
+      if (activeObj) {
+        activeObj.sendToBack();
+        // Make sure background image stays at back
+        const bg = canvas.backgroundImage;
+        if (bg) bg.sendToBack();
+        canvas.renderAll();
+        saveHistory();
+      }
+    }
+
+    function removeBackground() {
+      if (!canvas) return;
+      canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
+      canvas.setBackgroundColor('#ffffff', canvas.renderAll.bind(canvas));
+      saveHistory();
+    }
+
+    // --- Floating Toolbar Helpers ---
+    function toggleBold() {
+      const obj = canvas.getActiveObject();
+      if (obj && obj.type === 'i-text') {
+        obj.set('fontWeight', obj.fontWeight === 'bold' ? 'normal' : 'bold');
+        canvas.renderAll();
+        saveHistory();
+      }
+    }
+
+    function toggleItalic() {
+      const obj = canvas.getActiveObject();
+      if (obj && obj.type === 'i-text') {
+        obj.set('fontStyle', obj.fontStyle === 'italic' ? 'normal' : 'italic');
+        canvas.renderAll();
+        saveHistory();
+      }
+    }
+
+    function changeFontSize(step) {
+      const obj = canvas.getActiveObject();
+      if (obj && obj.type === 'i-text') {
+        const newSize = (obj.fontSize || 24) + step;
+        obj.set('fontSize', Math.max(8, newSize));
+        document.getElementById('floatingFontSize').innerText = Math.round(obj.fontSize);
+        canvas.renderAll();
+        saveHistory();
+      }
+    }
+
+  </script>
+</body>
+
+</html>

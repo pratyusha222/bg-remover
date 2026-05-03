@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Background Remover Editor | Graphic Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'League Spartan', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      background-attachment: fixed;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Navbar */
+    .nav-header {
+      width: 100%;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 100;
+    }
+
+    /* Editor Container */
+    .editor-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 40px;
+      position: relative;
+    }
+
+    /* Canvas */
+    #canvas {
+      width: 90vw;
+      max-width: 800px;
+      height: 70vh;
+      max-height: 600px;
+      background: #1e293b;
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 4px solid rgba(255, 255, 255, 0.05);
+      background-image: 
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-color: #334155;
+    }
+
+    /* Image */
+    #img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      max-width: none;
+      max-height: none;
+      width: auto;
+      height: auto;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: filter 0.3s ease;
+    }
+    #img:active { cursor: grabbing; }
+
+    /* Bottom Toolbar */
+    .toolbar {
+      position: fixed;
+      bottom: 30px;
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(20px);
+      display: flex;
+      gap: 15px;
+      padding: 12px 25px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .toolbar button {
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px;
+      border-radius: 16px;
+      min-width: 70px;
+      transition: all 0.2s ease;
+    }
+
+    .toolbar button:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .toolbar button i {
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, #38bdf8, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .save-btn {
+      background: linear-gradient(135deg, #38bdf8, #f472b6) !important;
+      color: white !important;
+    }
+    .save-btn i {
+      -webkit-text-fill-color: white !important;
+    }
+
+    /* AI Magic Toast */
+    .magic-toast {
+      position: fixed;
+      top: 100px;
+      background: rgba(255,255,255,0.95);
+      color: #0f172a;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      animation: slideDown 0.5s ease-out;
+      z-index: 1000;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Effects Panel */
+    .effects-panel {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 41, 59, 0.95);
+      backdrop-filter: blur(20px);
+      padding: 20px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      width: 300px;
+      display: none;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 1000;
+    }
+    .effects-panel.active { display: flex; }
+    
+    .effect-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .effect-group label {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 1px;
+    }
+    .effect-group input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-header">
+    <div class="flex items-center gap-3">
+      <img src="graphics.png" alt="Logo" class="h-10 w-10 rounded-xl">
+      <h3 class="font-extrabold text-xl tracking-tight">AI Background Studio</h3>
+    </div>
+    <a href="image-studio.html" class="px-5 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all font-bold text-sm">Cancel</a>
+  </div>
+
+  <div class="editor-container">
+    <div id="canvas">
+      <img id="img">
+    </div>
+  </div>
+
+  <div id="effectsPanel" class="effects-panel">
+    <div class="effect-group">
+      <label>Blur</label>
+      <input type="range" id="blur" min="0" max="20" value="0" oninput="updateFilters()">
+    </div>
+    <div class="effect-group">
+      <label>Brightness</label>
+      <input type="range" id="brightness" min="0" max="200" value="100" oninput="updateFilters()">
+    </div>
+    <div class="effect-group">
+      <label>Contrast</label>
+      <input type="range" id="contrast" min="0" max="200" value="100" oninput="updateFilters()">
+    </div>
+  </div>
+
+  <div id="toast" class="magic-toast hidden">
+    <i class="fas fa-check-circle text-green-600"></i>
+    ✨ Background Removed Successfully!
+  </div>
+
+  <!-- Processing Overlay for in-editor uploads -->
+  <div id="processingOverlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.85); backdrop-filter:blur(10px); z-index:9999; flex-direction:column; align-items:center; justify-content:center; gap:20px;">
+    <div style="width:60px;height:60px;border:4px solid rgba(255,255,255,0.1);border-top-color:#f472b6;border-radius:50%;animation:spinOverlay 0.8s linear infinite;"></div>
+    <p style="color:white;font-weight:800;font-size:1.2rem;margin:0;">AI Removing Background...</p>
+    <p style="color:rgba(255,255,255,0.5);font-size:0.9rem;margin:0;">Please wait a moment</p>
+  </div>
+
+  <style>
+    @keyframes spinOverlay { to { transform: rotate(360deg); } }
+  </style>
+
+  <input type="color" id="colorPicker" class="hidden">
+  <input type="file" id="newBgFile" accept="image/*" style="display:none" onchange="uploadAndRemoveBg(this)">
+
+
+  <div class="toolbar">
+    <button id="editorUploadBtn" onclick="document.getElementById('newBgFile').click()">
+      <i class="fas fa-upload"></i>
+      <span>Upload</span>
+    </button>
+    <button onclick="changeColor()">
+      <i class="fas fa-palette"></i>
+      <span>Color</span>
+    </button>
+    <button onclick="changeBg()">
+      <i class="fas fa-image"></i>
+      <span>Background</span>
+    </button>
+    <button onclick="toggleEffects()">
+      <i class="fas fa-magic"></i>
+      <span>Effects</span>
+    </button>
+    <div class="w-px h-10 bg-white/10 mx-2"></div>
+    <button onclick="zoomIn()">
+      <i class="fas fa-plus"></i>
+      <span>Zoom +</span>
+    </button>
+    <button onclick="zoomOut()">
+      <i class="fas fa-minus"></i>
+      <span>Zoom -</span>
+    </button>
+    <button onclick="fitToCanvas()">
+      <i class="fas fa-expand"></i>
+      <span>Fit</span>
+    </button>
+    <div class="w-px h-10 bg-white/10 mx-2"></div>
+    <button onclick="download()" class="save-btn">
+      <i class="fas fa-check"></i>
+      <span>Done</span>
+    </button>
+  </div>
+
+
+  <script>
+    const img = document.getElementById("img");
+    const canvas = document.getElementById("canvas");
+    const toast = document.getElementById("toast");
+
+    let scale = 1;
+    let pos = { x: 0, y: 0 };
+    let isDragging = false;
+
+    /* Load initial image from session storage if exists */
+    window.onload = () => {
+      const storedImage = sessionStorage.getItem('uploadedImage');
+      if (storedImage) {
+        img.src = storedImage;
+        img.onload = () => {
+          fitToCanvas();
+          showToast();
+        };
+        // Clear session storage after loading
+        sessionStorage.removeItem('uploadedImage');
+      }
+    };
+
+    function fitToCanvas() {
+      const canvasRect = canvas.getBoundingClientRect();
+      const imgWidth = img.naturalWidth;
+      const imgHeight = img.naturalHeight;
+
+      const scaleW = canvasRect.width / imgWidth;
+      const scaleH = canvasRect.height / imgHeight;
+      
+      scale = Math.min(scaleW, scaleH) * 0.9; // 90% of canvas
+      pos = { x: 0, y: 0 };
+      updateTransform();
+    }
+
+    function showToast() {
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 1s ease';
+        setTimeout(() => toast.classList.add('hidden'), 1000);
+      }, 3000);
+    }
+
+
+    /* Drag Logic */
+    img.onmousedown = (e) => {
+      e.preventDefault();
+      isDragging = true;
+    };
+    
+    document.onmouseup = () => isDragging = false;
+
+    document.onmousemove = (e) => {
+      if (!isDragging) return;
+      pos.x += e.movementX;
+      pos.y += e.movementY;
+      updateTransform();
+    };
+
+    // Touch support for drag
+    img.ontouchstart = (e) => {
+      isDragging = true;
+      const touch = e.touches[0];
+      img.lastTouchX = touch.clientX;
+      img.lastTouchY = touch.clientY;
+    };
+    document.ontouchend = () => isDragging = false;
+    document.ontouchmove = (e) => {
+      if (!isDragging) return;
+      const touch = e.touches[0];
+      pos.x += (touch.clientX - img.lastTouchX);
+      pos.y += (touch.clientY - img.lastTouchY);
+      img.lastTouchX = touch.clientX;
+      img.lastTouchY = touch.clientY;
+      updateTransform();
+    };
+
+    /* Zoom */
+    function zoomIn() {
+      scale += 0.1;
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(0.1, scale - 0.1);
+      updateTransform();
+    }
+
+    function updateTransform() {
+      img.style.transform = `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px)) scale(${scale})`;
+    }
+
+    /* Effects Logic */
+    function toggleEffects() {
+      const panel = document.getElementById('effectsPanel');
+      panel.classList.toggle('active');
+    }
+
+    function updateFilters() {
+      const blur = document.getElementById('blur').value;
+      const brightness = document.getElementById('brightness').value;
+      const contrast = document.getElementById('contrast').value;
+      
+      img.style.filter = `blur(${blur}px) brightness(${brightness}%) contrast(${contrast}%)`;
+    }
+
+    /* Background Color */
+    function setCanvasBg(bg) {
+      canvas.style.background = bg;
+    }
+
+    /* Background Color with native picker */
+    const colorPicker = document.getElementById('colorPicker');
+    colorPicker.addEventListener('input', (e) => {
+      setCanvasBg(e.target.value);
+    });
+
+    function changeColor() {
+      colorPicker.click();
+    }
+
+    /* Background Image */
+    function changeBg() {
+      const url = prompt("Enter image URL:", "https://images.unsplash.com/photo-1557683316-973673baf926?w=800&q=80");
+      if (url) {
+        setCanvasBg(`url(${url}) center/cover no-repeat`);
+      }
+    }
+
+    function showLoading() {
+      const overlay = document.getElementById('processingOverlay');
+      const btn = document.getElementById('editorUploadBtn');
+      if (overlay) overlay.style.display = 'flex';
+      if (btn) {
+        btn.disabled = true;
+        btn.querySelector('span').innerText = "Processing...";
+      }
+    }
+
+    function hideLoading() {
+      const overlay = document.getElementById('processingOverlay');
+      const btn = document.getElementById('editorUploadBtn');
+      if (overlay) overlay.style.display = 'none';
+      if (btn) {
+        btn.disabled = false;
+        btn.querySelector('span').innerText = "Upload";
+      }
+    }
+
+    /* Upload & Remove BG directly from editor */
+    async function uploadAndRemoveBg(input) {
+      if (!input.files || !input.files[0]) return;
+
+      const file = input.files[0];
+      showLoading();
+
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        const res = await fetch("http://127.0.0.1:5000/remove-bg", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || 'Background removal failed');
+        }
+
+        const blob = await res.blob();
+        img.src = URL.createObjectURL(blob);
+
+        // Reset transforms
+        scale = 1;
+        pos = { x: 0, y: 0 };
+        updateTransform();
+        showToast();
+
+      } catch (err) {
+        alert('⚠️ Could not remove background.\n' + err.message);
+      } finally {
+        hideLoading();
+      }
+
+      input.value = '';
+    }
+
+    /* Download */
+    function download() {
+      const btn = document.querySelector('.save-btn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Wait...</span>';
+      
+      html2canvas(canvas, {
+        useCORS: true,
+        backgroundColor: null,
+        scale: 2 // High quality
+      }).then(canvasImg => {
+        const link = document.createElement("a");
+        link.download = "graphic-studio-bg-removed.png";
+        link.href = canvasImg.toDataURL("image/png");
+        link.click();
+        btn.innerHTML = originalText;
+      });
+    }
+  </script>
+
+</body>
+</html>

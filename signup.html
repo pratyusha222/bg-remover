@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up | GraphicStudio</title>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'League Spartan', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 100%);
+      background-attachment: fixed;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Netflix-style Moving Tilted Grid Background */
+    body::before {
+      content: "";
+      position: absolute;
+      width: 250%; /* Oversized for rotation coverage */
+      height: 250%;
+      top: -75%;
+      left: -75%;
+      background: url('auth_bg.png');
+      background-size: 750px auto; /* Significantly larger pictures */
+      background-repeat: repeat;
+      transform: perspective(1500px) rotateX(25deg) rotateZ(-12deg);
+      animation: grid-move 80s linear infinite;
+      opacity: 0.55; /* High visibility */
+      z-index: 0;
+    }
+
+    /* Radial overlay to darken edges */
+    body::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 30%, rgba(14, 19, 24, 0.75) 100%);
+      backdrop-filter: blur(2px); /* Very slight blur to keep grid images sharp */
+      z-index: 1;
+    }
+
+    @keyframes grid-move {
+      from { background-position: 0 0; }
+      to   { background-position: 100% 100%; }
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      animation: blobFloat 10s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .blob-1 { width: 500px; height: 500px; background: radial-gradient(circle, #3bb2b8, transparent); top: -150px; left: -150px; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: radial-gradient(circle, #8b3dff, transparent); bottom: -100px; right: -100px; animation-delay: 3s; }
+    .blob-3 { width: 300px; height: 300px; background: radial-gradient(circle, #ff4d4d, transparent); top: 50%; left: 60%; animation-delay: 6s; }
+
+    @keyframes blobFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-40px) scale(1.08); }
+    }
+
+    .logo-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(14,19,24,0.6);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      z-index: 100;
+    }
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #8b3dff, #6023cc);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; color: white;
+    }
+    .logo-name { font-size: 20px; font-weight: 800; color: white; letter-spacing: -0.5px; }
+
+    .signup-box {
+      position: relative;
+      z-index: 10;
+      width: 440px;
+      padding: 44px 40px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.10);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+      text-align: center;
+      animation: cardFadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .signup-box h2 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 6px; letter-spacing: -0.5px; }
+    .signup-box .subtitle { font-size: 14px; color: rgba(255,255,255,0.4); margin-bottom: 28px; font-weight: 500; }
+
+    /* Input fields */
+    .input-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      font-family: 'League Spartan', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .input-group input::placeholder { color: rgba(255,255,255,0.25); }
+    .input-group input:focus {
+      border-color: rgba(139,61,255,0.6);
+      background: rgba(139,61,255,0.08);
+      box-shadow: 0 0 0 3px rgba(139,61,255,0.15);
+    }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #8b3dff, #6023cc);
+      color: white;
+      font-family: 'League Spartan', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      margin-top: 6px;
+      box-shadow: 0 8px 25px rgba(139,61,255,0.35);
+      letter-spacing: 0.3px;
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(139,61,255,0.5); }
+    .submit-btn:active { transform: translateY(0); }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0;
+    }
+    .divider hr { flex: 1; border: none; border-top: 1px solid rgba(255,255,255,0.1); }
+    .divider span { font-size: 12px; color: rgba(255,255,255,0.3); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Google button */
+    .google-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.93);
+      color: #1a1a2e;
+      font-family: 'League Spartan', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      transition: all 0.25s;
+    }
+    .google-btn:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+    .btn-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .footer-text { margin-top: 22px; font-size: 14px; color: rgba(255,255,255,0.4); font-weight: 500; }
+    .footer-text a { color: #a97dff; text-decoration: none; font-weight: 700; transition: color 0.2s; }
+    .footer-text a:hover { color: #c4a0ff; }
+
+    .terms { margin-top: 16px; font-size: 12px; color: rgba(255,255,255,0.2); line-height: 1.6; }
+    .terms a { color: rgba(255,255,255,0.38); text-decoration: underline; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(30,20,50,0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px 22px;
+      color: white; font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      opacity: 0; pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.22,1,0.36,1);
+      z-index: 999; max-width: 360px;
+    }
+    .toast.show  { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { border-color: rgba(255,77,77,0.45);  background: rgba(40,10,10,0.95); }
+    .toast.success{ border-color: rgba(59,178,184,0.45); background: rgba(5,30,32,0.95); }
+
+    /* ── Spinner ── */
+    .submit-btn.loading { opacity: 0.7; pointer-events: none; }
+    .google-btn.loading { opacity: 0.7; pointer-events: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- Logo Bar -->
+  <div class="logo-bar">
+    <div class="logo-icon">GS</div>
+    <span class="logo-name">GraphicStudio</span>
+  </div>
+
+  <!-- Sign Up Card -->
+  <div class="signup-box">
+    <h2>Create your account</h2>
+    <p class="subtitle">Join millions of creators. It's free!</p>
+
+    <!-- Name + Email + Password -->
+    <div class="input-group">
+      <label for="fullName">Full Name</label>
+      <input type="text" id="fullName" placeholder="Your name">
+    </div>
+    <div class="input-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="you@example.com">
+    </div>
+    <div class="input-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Create a strong password">
+    </div>
+
+    <button class="submit-btn" id="signupBtn">Create Free Account</button>
+
+    <div class="divider"><hr><span>or</span><hr></div>
+
+    <!-- Google -->
+    <button class="google-btn" id="googleSignupBtn">
+      <svg class="btn-icon" viewBox="0 0 24 24">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Sign up with Google
+    </button>
+
+    <p class="footer-text">Already have an account? <a href="login.html">Log in</a></p>
+    <p class="terms">By signing up, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+  </div>
+
+  <!-- ─── Toast ─── -->
+  <div class="toast" id="toast">
+    <span id="toastIcon">⚠️</span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- ─── Firebase Compat SDK ─── -->
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+
+  <script>
+    // ── Firebase Config ── Replace with your actual values from Firebase Console
+    const firebaseConfig = {
+      apiKey:            "YOUR_API_KEY",
+      authDomain:        "YOUR_APP.firebaseapp.com",
+      projectId:         "YOUR_PROJECT_ID",
+      storageBucket:     "YOUR_APP.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId:             "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // Redirect if already logged in
+    auth.onAuthStateChanged(user => {
+      if (user) window.location.href = "graphic-template.html";
+    });
+
+    // ── Toast helper ──
+    function showToast(msg, type = 'error') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = type === 'error' ? '⚠️' : '✅';
+      toast.className = 'toast ' + type;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4500);
+    }
+
+    // ── Friendly error messages ──
+    function friendlyError(code) {
+      const map = {
+        'auth/email-already-in-use':  'An account with this email already exists.',
+        'auth/weak-password':         'Password must be at least 6 characters.',
+        'auth/invalid-email':         'Please enter a valid email address.',
+        'auth/popup-closed-by-user':  'Sign-in window was closed. Please try again.',
+        'auth/network-request-failed':'Network error. Check your connection.',
+        'auth/too-many-requests':     'Too many attempts. Please wait and try again.'
+      };
+      return map[code] || 'Something went wrong. Please try again.';
+    }
+
+    // ── Email / Password Sign Up ──
+    document.getElementById('signupBtn').addEventListener('click', async () => {
+      const name     = document.getElementById('fullName').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn      = document.getElementById('signupBtn');
+
+      if (!name)     { showToast('Please enter your full name.');         return; }
+      if (!email)    { showToast('Please enter your email address.');     return; }
+      if (!password) { showToast('Please create a password.');            return; }
+      if (password.length < 6) { showToast('Password must be at least 6 characters.'); return; }
+
+      btn.disabled    = true;
+      btn.innerHTML   = '<span class="spinner"></span> Creating account…';
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        // Save display name
+        await cred.user.updateProfile({ displayName: name });
+        showToast('Account created! Welcome, ' + name.split(' ')[0] + '! 🎉', 'success');
+        setTimeout(() => window.location.href = "graphic-template.html", 1200);
+      } catch(err) {
+        btn.disabled  = false;
+        btn.textContent = 'Create Free Account';
+        showToast(friendlyError(err.code));
+      }
+    });
+
+    // ── Google Sign Up ──
+    document.getElementById('googleSignupBtn').addEventListener('click', () => {
+      const btn = document.getElementById('googleSignupBtn');
+      btn.classList.add('loading');
+      btn.innerHTML = '<span class="spinner"></span> Connecting…';
+
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider)
+        .then(res => {
+          showToast('Welcome, ' + res.user.displayName.split(' ')[0] + '! 🎉', 'success');
+          setTimeout(() => window.location.href = "graphic-template.html", 1000);
+        })
+        .catch(err => {
+          btn.classList.remove('loading');
+          btn.innerHTML = `
+            <svg class="btn-icon" viewBox="0 0 24 24">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            Sign up with Google`;
+          showToast(friendlyError(err.code));
+        });
+    });
+  </script>
+
+</body>
+</html>

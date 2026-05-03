@@ -1,0 +1,147 @@
+/* shared editor styles for interactive templates */
+
+.canva-text-box {
+  position: absolute;
+  cursor: move;
+  border: 2px dashed transparent;
+  transition: border 0.2s;
+  padding: 4px;
+  z-index: 10;
+}
+
+.canva-text-box:hover {
+  border-color: rgba(139, 61, 255, 0.3);
+}
+
+.canva-text-box:focus-within {
+  border-color: #8b3dff;
+}
+
+.canva-resizer {
+  width: 10px;
+  height: 10px;
+  background: #8b3dff;
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  border-radius: 50%;
+  cursor: se-resize;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 20;
+}
+
+.canva-text-box:hover .canva-resizer, 
+.canva-text-box:focus-within .canva-resizer {
+  opacity: 1;
+}
+
+.editable {
+    outline: none;
+    cursor: text;
+    transition: all 0.2s;
+}
+
+.editable:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+/* Circle Editor Variant */
+.circle-editor-container {
+    width: 100%;
+    height: 100%;
+    background: #eee;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.circle-frame {
+    width: 80%;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+}
+
+.circle-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.handwritten {
+    font-family: 'Reenie Beanie', cursive;
+    line-height: 1;
+}
+
+/* Card Style Variant */
+.editable-card-layout {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    background: #4b130c;
+    color: white;
+}
+
+.card-layer {
+    position: relative;
+    z-index: 5;
+}
+
+.editable-text {
+    outline: none;
+    cursor: text;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+    transition: all 0.3s;
+}
+
+.editable-text:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+}
+
+.arabic-font {
+    color: #fbbf24 !important;
+    font-family: 'League Spartan', serif;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.5), 2px 2px 4px rgba(0,0,0,0.3);
+    letter-spacing: 1px;
+}
+
+.neon-text, .white-text {
+  font-size: 32px;
+  color: #fff;
+  text-shadow: 
+    0 0 5px #00f,
+    0 0 10px #00f,
+    0 0 20px #00f;
+}
+
+/* Diwali Multi-Layer Styles */
+.neon {
+  color: white;
+  text-shadow: 0 0 5px #ff9900, 0 0 15px #ff6600;
+}
+
+.gold {
+  font-weight: bold;
+  background: linear-gradient(to right, #ffd700, #ffa500);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text3d {
+  color: #ff4d4d;
+  font-weight: 900;
+  text-shadow: 2px 2px 0 black, 4px 4px 0 black;
+}
+
+.simple {
+  color: white;
+  font-weight: 500;
+}
